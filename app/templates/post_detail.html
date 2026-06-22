@@ -1,0 +1,993 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0A66C2" />
+  <title>{{ post.title }} — TechDirectory</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: 16px; scroll-behavior: smooth; -webkit-text-size-adjust: 100%; overflow-x: hidden; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #F0F2F5;
+      color: #1C1E21;
+      line-height: 1.5;
+      overflow-x: hidden;
+      width: 100%;
+    }
+    a { text-decoration: none; color: inherit; }
+    ul { list-style: none; }
+    img { max-width: 100%; display: block; }
+    button { cursor: pointer; border: none; background: none; font-family: inherit; }
+
+    :root {
+      --blue:        #0A66C2;
+      --blue-dark:   #004182;
+      --blue-hover:  #0958A5;
+      --blue-light:  #EBF3FB;
+      --black:       #1C1E21;
+      --grey-1:      #3E4042;
+      --grey-2:      #65676B;
+      --grey-3:      #8A8D91;
+      --grey-4:      #BEC3C9;
+      --grey-bg:     #F0F2F5;
+      --white:       #FFFFFF;
+      --border:      #DCE1E7;
+      --shadow-xs:   0 1px 2px rgba(0,0,0,.06);
+      --shadow-sm:   0 2px 8px rgba(0,0,0,.08);
+      --shadow-md:   0 4px 20px rgba(0,0,0,.10);
+      --shadow-lg:   0 8px 40px rgba(0,0,0,.14);
+      --r-sm:        6px;
+      --r-md:        10px;
+      --r-lg:        14px;
+      --r-xl:        20px;
+      --header-h:    58px;
+      --bottom-nav-h:60px;
+      --sidebar-w:   270px;
+    }
+
+    .overlay {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,.5);
+      z-index: 400; opacity: 0; pointer-events: none;
+      transition: opacity .3s;
+    }
+    .overlay.open { opacity: 1; pointer-events: all; }
+
+    .sidebar {
+      position: fixed; top: 0; left: 0;
+      width: var(--sidebar-w); height: 100%;
+      background: var(--white); z-index: 500;
+      transform: translateX(-100%);
+      transition: transform .3s cubic-bezier(.4,0,.2,1);
+      display: flex; flex-direction: column; overflow-y: auto;
+    }
+    .sidebar.open { transform: translateX(0); }
+    .sb-head {
+      background: var(--blue); padding: 16px;
+      display: flex; align-items: center; justify-content: space-between; flex-shrink: 0;
+    }
+    .sb-logo { display: flex; align-items: center; gap: 9px; font-weight: 800; font-size: 1rem; color: #fff; }
+    .sb-logo .lb { width: 32px; height: 32px; background: #fff; border-radius: 6px; display: flex; align-items: center; justify-content: center; }
+    .sb-logo .lb svg { width: 18px; height: 18px; fill: var(--blue); }
+    .sb-close { width: 32px; height: 32px; border-radius: 50%; background: rgba(255,255,255,.18); display: flex; align-items: center; justify-content: center; }
+    .sb-close svg { width: 16px; height: 16px; stroke: #fff; stroke-width: 2.5; fill: none; }
+    .sb-nav { flex: 1; padding: 8px 0; }
+    .sb-label { font-size: .67rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--grey-3); padding: 12px 16px 4px; }
+    .sb-item {
+      display: flex; align-items: center; gap: 12px; padding: 11px 16px;
+      font-size: .85rem; font-weight: 500; color: var(--grey-1);
+      border-left: 3px solid transparent; transition: background .15s, color .15s, border-color .15s;
+    }
+    .sb-item svg { width: 18px; height: 18px; stroke: var(--grey-2); fill: none; stroke-width: 1.8; flex-shrink: 0; }
+    .sb-item:hover, .sb-item.active { background: var(--blue-light); color: var(--blue); border-left-color: var(--blue); }
+    .sb-item:hover svg, .sb-item.active svg { stroke: var(--blue); }
+    .sb-footer { padding: 14px 16px; border-top: 1px solid var(--border); display: flex; gap: 8px; }
+    .sb-footer .btn { flex: 1; padding: 9px; font-size: .8rem; }
+
+    .header {
+      position: sticky; top: 0; z-index: 300;
+      height: var(--header-h);
+      background: var(--white);
+      border-bottom: 1px solid var(--border);
+      box-shadow: var(--shadow-xs);
+    }
+    .header-inner {
+      max-width: 1200px; margin: 0 auto;
+      height: 100%; padding: 0 16px;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .ham {
+      display: flex; flex-direction: column; justify-content: center;
+      gap: 4px; width: 36px; height: 36px; padding: 7px;
+      border-radius: var(--r-sm); flex-shrink: 0; transition: background .2s;
+    }
+    .ham:hover { background: var(--grey-bg); }
+    .ham span { display: block; height: 2px; background: var(--black); border-radius: 2px; }
+    .h-logo {
+      display: flex; align-items: center; gap: 8px;
+      font-weight: 800; font-size: 1.05rem; color: var(--blue);
+      flex-shrink: 0; white-space: nowrap;
+    }
+    .h-logo .lb { width: 32px; height: 32px; background: var(--blue); border-radius: 7px; display: flex; align-items: center; justify-content: center; }
+    .h-logo .lb svg { width: 18px; height: 18px; fill: #fff; }
+    .h-search { flex: 1; position: relative; min-width: 0; display: none; }
+    .h-search input {
+      width: 100%; height: 36px; padding: 0 14px 0 36px;
+      border: 1.5px solid var(--border); border-radius: 40px;
+      background: var(--grey-bg); font-size: .83rem; color: var(--black);
+      outline: none; transition: border-color .2s, background .2s;
+    }
+    .h-search input:focus { border-color: var(--blue); background: var(--white); }
+    .h-search-ic { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); width: 15px; height: 15px; stroke: var(--grey-3); fill: none; stroke-width: 2; }
+    .h-actions { display: none; align-items: center; gap: 6px; flex-shrink: 0; }
+    .desk-nav { display: none; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      gap: 7px; border-radius: 6px; font-size: .83rem; font-weight: 600;
+      padding: 9px 18px; cursor: pointer; border: 1.5px solid transparent;
+      transition: all .2s; line-height: 1; white-space: nowrap;
+    }
+    .btn svg { width: 15px; height: 15px; }
+    .btn-blue { background: var(--blue); color: #fff; border-color: var(--blue); }
+    .btn-blue:hover { background: var(--blue-hover); border-color: var(--blue-hover); }
+    .btn-outline { background: transparent; color: var(--blue); border-color: var(--blue); }
+    .btn-outline:hover { background: var(--blue-light); }
+    .btn-ghost { background: var(--grey-bg); color: var(--grey-1); border-color: var(--border); }
+    .btn-ghost:hover { background: var(--border); }
+    .btn-sm { padding: 6px 14px; font-size: .77rem; }
+    .btn-lg { padding: 11px 24px; font-size: .9rem; }
+
+    .breadcrumb-bar { background: var(--white); border-bottom: 1px solid var(--border); }
+    .breadcrumb-inner { max-width: 1200px; margin: 0 auto; padding: 10px 16px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .bc-item { font-size: .75rem; font-weight: 500; color: var(--grey-2); display: flex; align-items: center; gap: 6px; }
+    .bc-item a { color: var(--blue); transition: color .15s; }
+    .bc-item a:hover { color: var(--blue-dark); text-decoration: underline; }
+    .bc-sep { color: var(--grey-4); font-size: .65rem; }
+    .bc-current { font-size: .75rem; font-weight: 600; color: var(--black); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 220px; }
+
+    .article-hero {
+      background: linear-gradient(135deg, #004182 0%, #0A66C2 100%);
+      padding: 36px 16px 40px;
+      position: relative; overflow: hidden;
+    }
+    .ah-inner { max-width: 1200px; margin: 0 auto; position: relative; z-index: 1; }
+    .ah-meta-top { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .ah-badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .07em;
+      padding: 4px 11px; border-radius: 4px;
+      background: rgba(255,255,255,.15); color: #fff;
+    }
+    .ah-dot { color: rgba(255,255,255,.4); font-size: .7rem; }
+    .ah-date { font-size: .75rem; color: rgba(255,255,255,.7); font-weight: 500; }
+    .ah-title {
+      font-size: clamp(1.4rem, 4vw, 2.4rem);
+      font-weight: 800; color: #fff; line-height: 1.2;
+      letter-spacing: -.02em; margin-bottom: 14px;
+    }
+    .ah-excerpt {
+      font-size: 1rem; color: rgba(255,255,255,.92); max-width: 760px;
+      line-height: 1.8; margin-bottom: 28px; text-align: left;
+      word-break: normal; overflow-wrap: break-word;
+    }
+    .ah-author-row { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; }
+    .ah-author { display: flex; align-items: center; gap: 10px; }
+    .ah-av {
+      width: 40px; height: 40px; border-radius: 50%;
+      background: rgba(255,255,255,.2);
+      color: #fff; font-weight: 700; font-size: .85rem;
+      display: flex; align-items: center; justify-content: center;
+      border: 2px solid rgba(255,255,255,.35); flex-shrink: 0;
+    }
+    .ah-author-info strong { display: block; font-size: .85rem; font-weight: 700; color: #fff; }
+    .ah-author-info span { font-size: .73rem; color: rgba(255,255,255,.65); }
+    .ah-stats-row { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; }
+    .ah-stat { display: flex; align-items: center; gap: 5px; font-size: .75rem; color: rgba(255,255,255,.7); font-weight: 500; }
+    .ah-stat svg { width: 13px; height: 13px; stroke: rgba(255,255,255,.6); fill: none; stroke-width: 2; flex-shrink: 0; }
+
+    .page-body { max-width: 1200px; margin: 0 auto; padding: 24px 16px; width: 100%; box-sizing: border-box; }
+    .two-col { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; width: 100%; }
+    .two-col > * { min-width: 0; overflow: hidden; }
+
+    .article-card { background: var(--white); border: 1px solid var(--border); border-radius: var(--r-lg); overflow: hidden; box-shadow: var(--shadow-xs); }
+    .article-card-strip { height: 4px; background: var(--blue); }
+
+    .article-img {
+         width: 100%;
+          /* aspect-ratio: 16/7;  <- delete this line */
+         display: flex; align-items: center; justify-content: center; overflow: hidden; position: relative;
+           }
+    .article-img img {
+        width: 100%;
+        height: auto;        /* was 100% */
+        /* object-fit: cover; <- no longer needed since height is auto */
+     }
+    .article-img-placeholder { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; color: var(--blue); opacity: .35; }
+    .article-img-placeholder svg { width: 48px; height: 48px; stroke: currentColor; fill: none; stroke-width: 1.3; }
+    .article-img-placeholder span { font-size: .8rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+
+    .article-body { padding: 24px; }
+
+    .article-author-strip {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 12px; padding: 14px 0; margin-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    .aas-left { display: flex; align-items: center; gap: 10px; }
+    .aas-av { width: 38px; height: 38px; border-radius: 50%; background: var(--blue); color: #fff; font-size: .78rem; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .aas-name { font-size: .85rem; font-weight: 700; color: var(--black); display: block; }
+    .aas-role { font-size: .73rem; color: var(--grey-2); }
+    .aas-right { display: flex; align-items: center; gap: 8px; }
+    .share-btn {
+      display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 6px;
+      border: 1.5px solid var(--border); font-size: .77rem; font-weight: 600; color: var(--grey-1);
+      background: var(--grey-bg); cursor: pointer; transition: all .18s;
+    }
+    .share-btn:hover { border-color: var(--blue); color: var(--blue); background: var(--blue-light); }
+    .share-btn svg { width: 13px; height: 13px; stroke: currentColor; fill: none; stroke-width: 2; }
+    .save-btn {
+      width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid var(--border);
+      background: var(--grey-bg); display: flex; align-items: center; justify-content: center;
+      cursor: pointer; transition: all .18s;
+    }
+    .save-btn:hover { border-color: var(--blue); background: var(--blue-light); }
+    .save-btn svg { width: 14px; height: 14px; stroke: var(--grey-2); fill: none; stroke-width: 2; }
+    .save-btn:hover svg { stroke: var(--blue); }
+
+    /* ---- Rendered rich content (must match the editor's output classes) ---- */
+    .article-content { color: var(--grey-1); line-height: 1.75; }
+    .article-content h2 {
+      font-size: 1.25rem; font-weight: 800; color: var(--black); margin: 28px 0 12px;
+      padding-bottom: 8px; border-bottom: 2px solid var(--blue-light); letter-spacing: -.015em;
+    }
+    .article-content h3 { font-size: 1.05rem; font-weight: 700; color: var(--black); margin: 22px 0 10px; }
+    .article-content p { font-size: .92rem; margin-bottom: 16px; }
+    .article-content ul, .article-content ol { padding-left: 20px; margin-bottom: 16px; }
+    .article-content ul { list-style: disc; }
+    .article-content ol { list-style: decimal; }
+    .article-content li { font-size: .92rem; margin-bottom: 8px; line-height: 1.65; }
+    .article-content strong, .article-content b { font-weight: 700; color: var(--black); }
+    .article-content em, .article-content i { font-style: italic; }
+    .article-content u { text-decoration: underline; }
+    .article-content s, .article-content strike { text-decoration: line-through; color: var(--grey-3); }
+    .article-content a { color: var(--blue); text-decoration: underline; text-underline-offset: 2px; }
+    .article-content blockquote {
+      border-left: 4px solid var(--blue); background: var(--blue-light);
+      padding: 14px 18px; border-radius: 0 var(--r-md) var(--r-md) 0;
+      margin: 20px 0; font-style: italic; font-size: .9rem; color: var(--grey-1);
+    }
+    .article-content code {
+      background: #F3F4F6; color: #D63384; padding: 2px 6px; border-radius: 4px;
+      font-family: ui-monospace, monospace; font-size: .85rem;
+    }
+    .article-content pre {
+      background: #1C1E21; color: #E5E7EB; padding: 14px 16px; border-radius: var(--r-md);
+      margin: 16px 0; overflow-x: auto; font-family: ui-monospace, monospace; font-size: .82rem; line-height: 1.65;
+    }
+    .article-content pre code { background: none; color: inherit; padding: 0; font-size: inherit; }
+    .article-content hr { border: none; border-top: 2px solid var(--border); margin: 24px 0; }
+    .article-content .rte-info {
+      background: var(--blue-light); border: 1px solid #B3CDE8; border-radius: var(--r-md);
+      padding: 14px 16px; margin: 16px 0; display: flex; gap: 10px; align-items: flex-start;
+      font-size: .88rem; color: var(--blue-dark); line-height: 1.6;
+    }
+    .article-content .rte-info .ci { flex-shrink: 0; margin-top: 2px; width: 18px; height: 18px; stroke: var(--blue); fill: none; stroke-width: 2; }
+    .article-content .rte-warn {
+      background: #FFF8E1; border: 1px solid #FFD54F; border-radius: var(--r-md);
+      padding: 14px 16px; margin: 16px 0; display: flex; gap: 10px; align-items: flex-start;
+      font-size: .88rem; color: #78350F; line-height: 1.6;
+    }
+    .article-content .rte-warn .ci { flex-shrink: 0; margin-top: 2px; width: 18px; height: 18px; stroke: #F59E0B; fill: none; stroke-width: 2; }
+    .article-excerpt-lead { font-size: .98rem; color: var(--grey-1); font-weight: 500; margin-bottom: 20px; line-height: 1.7; }
+
+    /* ---- IT Training inline details (category-gated, fully responsive) ---- */
+    .course-details-card {
+      background: var(--blue-light);
+      border: 1.5px solid #B3CDE8;
+      border-radius: var(--r-lg);
+      padding: 18px;
+      margin: 8px 0 24px;
+    }
+    .cdc-head {
+      display: flex; align-items: center; gap: 8px;
+      font-size: .8rem; font-weight: 800; color: var(--blue-dark);
+      text-transform: uppercase; letter-spacing: .04em;
+      margin-bottom: 14px;
+    }
+    .cdc-head svg { width: 16px; height: 16px; stroke: var(--blue); fill: none; stroke-width: 2; flex-shrink: 0; }
+    .cdc-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .cdc-item {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      padding: 10px 12px;
+    }
+    .cdc-label {
+      display: block;
+      font-size: .65rem; font-weight: 700; color: var(--grey-3);
+      text-transform: uppercase; letter-spacing: .04em;
+      margin-bottom: 3px;
+    }
+    .cdc-value {
+      display: block;
+      font-size: .87rem; font-weight: 700; color: var(--black);
+      word-break: break-word;
+    }
+    .cdc-website {
+      grid-column: 1 / -1;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .cdc-website a { width: 100%; justify-content: center; }
+    @media (min-width: 480px) and (max-width: 767px) {
+      .cdc-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (min-width: 768px) {
+      .cdc-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (max-width: 479px) {
+      .cdc-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+      .cdc-item { padding: 9px 10px; }
+      .cdc-value { font-size: .82rem; }
+    }
+
+    .article-tags { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 20px 0; margin-top: 10px; border-top: 1px solid var(--border); }
+    .article-tags-label { font-size: .78rem; font-weight: 700; color: var(--grey-2); white-space: nowrap; }
+    .tag {
+      font-size: .72rem; font-weight: 600; padding: 4px 10px; border-radius: 4px;
+      background: var(--grey-bg); color: var(--grey-1); border: 1px solid var(--border);
+      transition: all .15s;
+    }
+    .tag:hover { background: var(--blue-light); color: var(--blue); border-color: var(--blue); }
+
+    .share-row { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; padding: 20px 0; border-top: 1px solid var(--border); }
+    .share-row-label { font-size: .82rem; font-weight: 700; color: var(--black); white-space: nowrap; }
+    .share-icons { display: flex; gap: 8px; }
+    .si {
+      width: 36px; height: 36px; border-radius: 50%; background: var(--grey-bg); border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center; transition: all .2s; cursor: pointer;
+    }
+    .si svg { width: 15px; height: 15px; fill: var(--grey-2); transition: fill .2s; }
+    .si:hover { transform: translateY(-2px); }
+    .si.fb:hover { background: #1877F2; border-color: #1877F2; } .si.fb:hover svg { fill: #fff; }
+    .si.li:hover { background: #0A66C2; border-color: #0A66C2; } .si.li:hover svg { fill: #fff; }
+    .si.wa:hover { background: #25D366; border-color: #25D366; } .si.wa:hover svg { fill: #fff; }
+    .si.tw:hover { background: #1DA1F2; border-color: #1DA1F2; } .si.tw:hover svg { fill: #fff; }
+    .copy-link-btn {
+      display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 6px;
+      border: 1.5px solid var(--border); font-size: .77rem; font-weight: 600; color: var(--grey-1);
+      background: var(--grey-bg); cursor: pointer; transition: all .18s;
+    }
+    .copy-link-btn:hover { border-color: var(--blue); color: var(--blue); background: var(--blue-light); }
+    .copy-link-btn svg { width: 13px; height: 13px; stroke: currentColor; fill: none; stroke-width: 2; }
+
+    .reaction-row { display: flex; align-items: center; gap: 12px; padding: 16px 0; border-top: 1px solid var(--border); }
+    .reaction-label { font-size: .82rem; font-weight: 600; color: var(--grey-1); }
+    .reaction-btn {
+      display: inline-flex; align-items: center; gap: 6px; padding: 7px 16px; border-radius: 24px;
+      border: 1.5px solid var(--border); font-size: .82rem; font-weight: 600; color: var(--grey-1);
+      background: var(--grey-bg); cursor: pointer; transition: all .18s;
+    }
+    .reaction-btn:hover, .reaction-btn.active { border-color: var(--blue); color: var(--blue); background: var(--blue-light); }
+    .reaction-btn svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 2; }
+    .reaction-btn.active svg { fill: var(--blue); }
+
+    .author-bio-card { background: var(--grey-bg); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 20px; margin-top: 8px; }
+    .abc-top { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+    .abc-av { width: 56px; height: 56px; border-radius: 50%; background: var(--blue); color: #fff; font-size: 1.1rem; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .abc-name { font-size: 1rem; font-weight: 700; color: var(--black); }
+    .abc-role { font-size: .78rem; color: var(--grey-2); margin-top: 2px; }
+    .abc-about { font-size: .83rem; color: var(--grey-1); line-height: 1.6; margin-bottom: 14px; }
+    .abc-stats { display: flex; gap: 20px; flex-wrap: wrap; margin-bottom: 14px; }
+    .abc-stat { display: flex; flex-direction: column; gap: 1px; }
+    .abc-stat strong { font-size: .95rem; font-weight: 800; color: var(--blue); }
+    .abc-stat span { font-size: .7rem; color: var(--grey-2); }
+    .abc-follow { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .related-section { margin-top: 28px; }
+    .related-section h3 { font-size: 1rem; font-weight: 700; color: var(--black); margin-bottom: 14px; padding-bottom: 10px; border-bottom: 2px solid var(--blue-light); }
+    .related-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    .related-card {
+      background: var(--white); border: 1px solid var(--border); border-radius: var(--r-md);
+      overflow: hidden; transition: all .2s; cursor: pointer; display: flex; gap: 0;
+    }
+    .related-card:hover { box-shadow: var(--shadow-md); border-color: #B3CDE8; }
+    .related-card-thumb {
+      width: 90px; min-height: 80px; background: var(--blue-light); display: flex; align-items: center;
+      justify-content: center; flex-shrink: 0; font-size: 1.4rem; font-weight: 800; color: var(--blue);
+    }
+    .related-card-body { padding: 12px 14px; flex: 1; min-width: 0; }
+    .related-card-cat { font-size: .65rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--blue); margin-bottom: 4px; }
+    .related-card-title { font-size: .83rem; font-weight: 700; color: var(--black); line-height: 1.35; margin-bottom: 6px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .related-card-meta { font-size: .72rem; color: var(--grey-3); }
+
+    .right-col { display: none; }
+    .widget { background: var(--white); border: 1px solid var(--border); border-radius: var(--r-lg); overflow: hidden; box-shadow: var(--shadow-xs); margin-bottom: 16px; }
+    .widget:last-child { margin-bottom: 0; }
+    .widget-head { font-size: .85rem; font-weight: 700; color: var(--black); padding: 14px 16px; border-bottom: 1px solid var(--border); background: var(--grey-bg); }
+    .widget-body { padding: 16px; }
+
+    .w-author-av { width: 62px; height: 62px; border-radius: 50%; background: var(--blue); color: #fff; font-size: 1.3rem; font-weight: 700; display: flex; align-items: center; justify-content: center; margin: 0 auto 12px; }
+    .w-author-name { font-size: .92rem; font-weight: 700; color: var(--black); text-align: center; margin-bottom: 2px; }
+    .w-author-role { font-size: .73rem; color: var(--grey-2); text-align: center; margin-bottom: 10px; }
+    .w-author-bio { font-size: .78rem; color: var(--grey-1); text-align: center; line-height: 1.55; margin-bottom: 14px; }
+    .w-author-stats { display: flex; justify-content: center; gap: 20px; margin-bottom: 14px; }
+    .w-author-stat { text-align: center; }
+    .w-author-stat strong { display: block; font-size: .95rem; font-weight: 800; color: var(--blue); }
+    .w-author-stat span { font-size: .66rem; color: var(--grey-2); }
+
+    .toc-list { padding: 4px 0; }
+    .cat-item { display: flex; align-items: center; justify-content: space-between; padding: 9px 16px; border-bottom: 1px solid var(--border); font-size: .82rem; color: var(--grey-1); cursor: pointer; transition: all .15s; }
+    .cat-item:last-child { border-bottom: none; }
+    .cat-item:hover { background: var(--grey-bg); color: var(--blue); }
+    .count { font-size: .7rem; font-weight: 700; color: var(--grey-3); background: var(--grey-bg); padding: 2px 7px; border-radius: 20px; border: 1px solid var(--border); }
+
+    .nl-widget-form { display: flex; flex-direction: column; gap: 8px; }
+    .nl-widget-form input {
+      width: 100%; padding: 9px 12px; border: 1.5px solid var(--border); border-radius: 6px;
+      font-size: .82rem; color: var(--black); background: var(--grey-bg); outline: none; transition: all .2s;
+    }
+    .nl-widget-form input:focus { border-color: var(--blue); background: var(--white); }
+    .nl-widget-desc { font-size: .77rem; color: var(--grey-2); margin-bottom: 10px; line-height: 1.5; }
+    .post-cta-widget .widget-head { background: linear-gradient(135deg, #004182 0%, #0A66C2 100%); color: #fff; border-bottom: none; }
+
+    .nl-band { background: linear-gradient(135deg, #004182 0%, #0A66C2 100%); padding: 40px 16px 44px; text-align: center; }
+    .nl-inner { max-width: 520px; margin: 0 auto; }
+    .nl-inner h2 { font-size: clamp(1.2rem,3vw,1.7rem); font-weight: 800; color: #fff; margin-bottom: 8px; }
+    .nl-inner p { font-size: .88rem; color: rgba(255,255,255,.75); margin-bottom: 22px; line-height: 1.6; }
+    .nl-form { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; max-width: 440px; margin: 0 auto; }
+    .nl-form input { flex: 1 1 220px; height: 44px; padding: 0 14px; border: none; border-radius: 6px; font-size: .85rem; outline: none; color: var(--black); background: #fff; }
+    .btn-sub { height: 44px; padding: 0 22px; background: #fff; color: var(--blue); border: none; border-radius: 6px; font-size: .85rem; font-weight: 700; cursor: pointer; transition: background .2s; }
+    .btn-sub:hover { background: #EBF3FB; }
+
+    footer { background: #1A1D20; padding: 40px 16px 24px; }
+    .footer-inner { max-width: 1200px; margin: 0 auto; }
+    .footer-grid { display: grid; grid-template-columns: 1fr; gap: 28px; padding-bottom: 28px; border-bottom: 1px solid #2E3035; }
+    .f-brand .f-logo { display: flex; align-items: center; gap: 9px; font-size: 1.1rem; font-weight: 800; color: #fff; margin-bottom: 12px; }
+    .f-brand .f-logo .lb { width: 32px; height: 32px; background: var(--blue); border-radius: 6px; display: flex; align-items: center; justify-content: center; }
+    .f-brand .f-logo .lb svg { width: 18px; height: 18px; fill: #fff; }
+    .f-brand p { font-size: .78rem; color: #777; line-height: 1.6; max-width: 260px; }
+    .socials { display: flex; gap: 10px; margin-top: 16px; }
+    .f-si { width: 36px; height: 36px; border-radius: 50%; background: #2A2D31; display: flex; align-items: center; justify-content: center; transition: all .2s; cursor: pointer; }
+    .f-si svg { width: 16px; height: 16px; fill: #888; transition: fill .2s; }
+    .f-si:hover { transform: translateY(-2px); }
+    .f-si.fb:hover { background: #1877F2; } .f-si.fb:hover svg { fill: #fff; }
+    .f-si.li:hover { background: #0A66C2; } .f-si.li:hover svg { fill: #fff; }
+    .f-si.wa:hover { background: #25D366; } .f-si.wa:hover svg { fill: #fff; }
+    .f-si.yt:hover { background: #FF0000; } .f-si.yt:hover svg { fill: #fff; }
+    .f-col h4 { font-size: .8rem; font-weight: 700; color: #ddd; margin-bottom: 12px; text-transform: uppercase; letter-spacing: .05em; }
+    .f-col ul li { margin-bottom: 8px; }
+    .f-col ul li a { font-size: .78rem; color: #777; transition: color .15s; }
+    .f-col ul li a:hover { color: #90CAF9; }
+    .footer-bottom { padding-top: 20px; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
+    .footer-bottom p { font-size: .73rem; color: #555; }
+    .f-links { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; }
+    .f-links a { font-size: .73rem; color: #555; transition: color .15s; }
+    .f-links a:hover { color: #90CAF9; }
+
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; height: var(--bottom-nav-h);
+      background: var(--white); border-top: 1px solid var(--border);
+      box-shadow: 0 -2px 16px rgba(0,0,0,.07); z-index: 300;
+      display: flex; align-items: stretch; padding-bottom: env(safe-area-inset-bottom);
+    }
+    .bn-item {
+      flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 3px; padding: 4px 4px 0; font-size: .6rem; font-weight: 600; color: var(--grey-3);
+      cursor: pointer; position: relative; transition: color .18s;
+    }
+    .bn-item.on { color: var(--blue); }
+    .bn-item svg { width: 21px; height: 21px; stroke: currentColor; fill: none; stroke-width: 1.8; }
+
+    @media (max-width: 767px) {
+      body { padding-bottom: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom)); }
+      .header-inner, .ah-inner, .breadcrumb-inner, .page-body, .nl-inner, .footer-inner { padding-left: 14px; padding-right: 14px; }
+      .article-body { padding: 16px; }
+      .article-content h2 { font-size: 1.1rem; }
+      .related-card-thumb { width: 70px; font-size: 1.1rem; }
+      .nl-form { flex-direction: column; max-width: 100%; gap: 10px; }
+      .nl-form input { width: 100%; height: 48px; }
+      .nl-form .btn-sub { width: 100%; height: 48px; font-size: .9rem; }
+      .ah-title { font-size: 2rem; line-height: 1.25; }
+      .ah-excerpt { font-size: 0.95rem; line-height: 1.7; max-width: 100%; text-align: left; }
+      .article-hero { padding: 28px 16px 32px; }
+      .ah-author-row { gap: 12px; }
+      .ah-stats-row { gap: 10px; }
+    }
+
+    @media (min-width: 768px) {
+      .bottom-nav { display: none; }
+      .ham { display: none; }
+      .h-search { display: flex; }
+      .h-actions { display: flex; }
+      .desk-nav { display: flex; align-items: center; gap: 2px; margin-left: 10px; }
+      .dn-link {
+        display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 7px 12px;
+        font-size: .72rem; font-weight: 600; color: var(--grey-2); border-bottom: 2.5px solid transparent;
+        transition: all .15s; white-space: nowrap;
+      }
+      .dn-link svg { width: 21px; height: 21px; stroke: currentColor; fill: none; stroke-width: 1.7; }
+      .dn-link:hover { color: var(--black); }
+      .dn-link.on { color: var(--black); border-bottom-color: var(--black); font-weight: 700; }
+      .article-hero { padding: 48px 32px 54px; }
+      .page-body { padding: 28px 24px; }
+      .footer-grid { grid-template-columns: 2fr 1fr 1fr 1fr; }
+      .footer-bottom { flex-direction: row; justify-content: space-between; text-align: left; }
+      .related-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (min-width: 1024px) {
+      .two-col { grid-template-columns: minmax(0, 1fr) 280px; gap: 20px; }
+      .right-col { display: block; overflow: visible; }
+      .related-grid { grid-template-columns: repeat(2, 1fr); }
+      .sticky-sidebar { position: sticky; top: calc(var(--header-h) + 16px); }
+    }
+
+    @media (min-width: 640px) { .footer-grid { grid-template-columns: repeat(2, 1fr); } }
+
+    .load-more-wrap { text-align: center; margin-top: 24px; }
+
+    .read-progress {
+      position: fixed; top: var(--header-h); left: 0; height: 3px; background: var(--blue);
+      z-index: 299; width: 0%; transition: width .1s linear;
+    }
+
+  </style>
+</head>
+<body>
+
+<div class="read-progress" id="readProgress"></div>
+
+<div class="overlay" id="overlay" onclick="closeSidebar()"></div>
+
+<nav class="sidebar" id="sidebar" aria-label="Navigation">
+  <div class="sb-head">
+    <div class="sb-logo">
+      <div class="lb"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div>
+      TechDirectory
+    </div>
+    <button class="sb-close" onclick="closeSidebar()" aria-label="Close">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+    </button>
+  </div>
+  <div class="sb-nav">
+    <span class="sb-label">Menu</span>
+    <a href="{% url 'home' %}" class="sb-item">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      Home
+    </a>
+    <a href="{% url 'normallist' %}" class="sb-item active">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10l6 6v8a2 2 0 01-2 2z"/><polyline points="17 20 17 13 7 13 7 20"/><polyline points="7 4 7 8 15 8"/></svg>
+      Articles &amp; Guides
+    </a>
+    <a href="{% url 'normalpost' %}" class="sb-item">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+      Post a Listing
+    </a>
+  </div>
+  <div class="sb-footer">
+    <button class="btn btn-outline btn-sm">Sign In</button>
+    <a href="{% url 'normalpost' %}" class="btn btn-blue btn-sm">Post Listing</a>
+  </div>
+</nav>
+
+<header class="header">
+  <div class="header-inner">
+    <button class="ham" id="hamBtn" onclick="openSidebar()" aria-label="Menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+    <a href="{% url 'home' %}" class="h-logo">
+      <div class="lb"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div>
+      <span>TechDirectory</span>
+    </a>
+    <nav class="desk-nav" aria-label="Primary">
+      <a href="{% url 'home' %}" class="dn-link">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        Home
+      </a>
+      <a href="{% url 'normallist' %}" class="dn-link on">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35"/></svg>
+        Browse
+      </a>
+    </nav>
+    <div class="h-search">
+      <svg class="h-search-ic" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35"/></svg>
+      <input type="search" placeholder="Search articles, guides, topics…" aria-label="Search" />
+    </div>
+    <div class="h-actions">
+      <a href="{% url 'normalpost' %}" class="btn btn-blue btn-sm">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="14" height="14"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+        Post Listing
+      </a>
+    </div>
+  </div>
+</header>
+
+<div class="breadcrumb-bar">
+  <div class="breadcrumb-inner">
+    <div class="bc-item"><a href="{% url 'home' %}">Home</a></div>
+    <span class="bc-sep">›</span>
+    <div class="bc-item"><a href="{% url 'normallist' %}">{{ post.category.name }}</a></div>
+    <span class="bc-sep">›</span>
+    <span class="bc-current">{{ post.title }}</span>
+  </div>
+</div>
+
+<section class="article-hero">
+  <div class="ah-inner">
+
+    <div class="ah-meta-top">
+      <span class="ah-badge">
+        <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+        {{ post.category.name }}
+      </span>
+      <span class="ah-dot">·</span>
+      <span class="ah-date">{{ post.created_at|date:"F d, Y" }}</span>
+    </div>
+
+    <h1 class="ah-title">{{ post.title }}</h1>
+
+    <div class="ah-author-row">
+      <div class="ah-author">
+        <div class="ah-av">{{ post.author_name|default:post.author.username|slice:":2"|upper }}</div>
+        <div class="ah-author-info">
+          <strong>{{ post.author_name|default:post.author.username }}</strong>
+          <span>{{ post.role|default:"Author" }}</span>
+        </div>
+      </div>
+      <div class="ah-stats-row">
+        <span class="ah-stat">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+          {{ post.created_at|date:"M j, Y" }}
+        </span>
+        {% if post.updated_at and post.updated_at != post.created_at %}
+        <span class="ah-stat">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+          Updated {{ post.updated_at|date:"M j, Y" }}
+        </span>
+        {% endif %}
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<main class="page-body">
+  <div class="two-col">
+
+    <div>
+      <article class="article-card">
+        <div class="article-card-strip"></div>
+
+        <div class="article-img">
+          {% if post.image %}
+            <img src="{{ post.image.url }}" alt="{{ post.title }}" />
+          {% else %}
+          <div class="article-img-placeholder">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            <span>No Featured Image</span>
+          </div>
+          {% endif %}
+        </div>
+
+        <div class="article-body">
+
+          <div class="article-author-strip">
+            <div class="aas-left">
+              <div class="aas-av">{{ post.author_name|default:post.author.username|slice:":2"|upper }}</div>
+              <div>
+                <span class="aas-name">{{ post.author_name|default:post.author.username }}</span>
+                <span class="aas-role">{{ post.role|default:"" }}{% if post.role %} · {% endif %}{{ post.created_at|date:"F j, Y" }}</span>
+              </div>
+            </div>
+            <div class="aas-right">
+              <button class="share-btn" onclick="handleShare()">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+                Share
+              </button>
+              <button class="save-btn" aria-label="Save article" onclick="toggleSave(this)">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- ===== RICH CONTENT ===== -->
+          <div class="article-content">
+            {% if post.description %}
+              <p class="article-excerpt-lead">{{ post.description }}</p>
+            {% endif %}
+            {% if post.content %}
+              {{ post.content|safe }}
+            {% endif %}
+          </div>
+
+          <!-- ===== IT TRAINING COURSE DETAILS (inline, category-gated, responsive) ===== -->
+          {% if post.category.name == "IT Training Institutes" %}
+            {% if post.price or post.duration or post.level or post.language or post.institute or post.certificate or post.website %}
+            <div class="course-details-card">
+              <div class="cdc-head">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path stroke-linecap="round" stroke-linejoin="round" d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+                Course Details
+              </div>
+              <div class="cdc-grid">
+                {% if post.price %}
+                  <div class="cdc-item"><span class="cdc-label">Price</span><span class="cdc-value">{{ post.price }}</span></div>
+                {% endif %}
+                {% if post.duration %}
+                  <div class="cdc-item"><span class="cdc-label">Duration</span><span class="cdc-value">{{ post.duration }}</span></div>
+                {% endif %}
+                {% if post.level %}
+                  <div class="cdc-item"><span class="cdc-label">Skill Level</span><span class="cdc-value">{{ post.level }}</span></div>
+                {% endif %}
+                {% if post.language %}
+                  <div class="cdc-item"><span class="cdc-label">Language</span><span class="cdc-value">{{ post.language }}</span></div>
+                {% endif %}
+                {% if post.institute %}
+                  <div class="cdc-item"><span class="cdc-label">Institute / Platform</span><span class="cdc-value">{{ post.institute }}</span></div>
+                {% endif %}
+                {% if post.certificate %}
+                  <div class="cdc-item"><span class="cdc-label">Certificate</span><span class="cdc-value">{{ post.certificate }}</span></div>
+                {% endif %}
+                {% if post.website %}
+                  <div class="cdc-item cdc-website">
+                    <a href="{{ post.website }}" target="_blank" rel="noopener" class="btn btn-blue btn-sm">Visit Website / Enrol</a>
+                  </div>
+                {% endif %}
+              </div>
+            </div>
+            {% endif %}
+          {% endif %}
+
+          {% if tag_list %}
+          <div class="article-tags">
+            <span class="article-tags-label">Tags:</span>
+            {% for tag in tag_list %}
+              <a href="#" class="tag">{{ tag }}</a>
+            {% endfor %}
+          </div>
+          {% endif %}
+
+          <div class="reaction-row">
+            <span class="reaction-label">Was this helpful?</span>
+            <button class="reaction-btn" id="likeBtn" onclick="toggleReaction('like')">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14 10h4.764a2 2 0 011.789 2.894l-3.5 7A2 2 0 0115.263 21h-4.017c-.163 0-.326-.02-.485-.06L7 20m7-10V5a2 2 0 00-2-2h-.095c-.5 0-.905.405-.905.905 0 .714-.211 1.412-.608 2.006L7 11v9m7-10h-2M7 20H5a2 2 0 01-2-2v-6a2 2 0 012-2h2.5"/></svg>
+              Helpful
+            </button>
+            <button class="reaction-btn" id="dislikeBtn" onclick="toggleReaction('dislike')">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 14H5.236a2 2 0 01-1.789-2.894l3.5-7A2 2 0 018.736 3h4.018a2 2 0 01.485.06l3.76.94m-7 10v5a2 2 0 002 2h.096c.5 0 .905-.405.905-.904 0-.715.211-1.413.608-2.008L17 13V4m-7 10h2m5-10h2a2 2 0 012 2v6a2 2 0 01-2 2h-2.5"/></svg>
+              Not Really
+            </button>
+          </div>
+
+          <div class="share-row">
+            <span class="share-row-label">Share this article:</span>
+            <div class="share-icons">
+              <a class="si fb" href="#" aria-label="Share on Facebook">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z"/></svg>
+              </a>
+              <a class="si li" href="#" aria-label="Share on LinkedIn">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M16 8a6 6 0 016 6v7h-4v-7a2 2 0 00-2-2 2 2 0 00-2 2v7h-4v-7a6 6 0 016-6zM2 9h4v12H2z"/><circle cx="4" cy="4" r="2"/></svg>
+              </a>
+              <a class="si wa" href="#" aria-label="Share on WhatsApp">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/></svg>
+              </a>
+            </div>
+            <button class="copy-link-btn" onclick="copyLink()">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
+              Copy Link
+            </button>
+          </div>
+
+          <div class="author-bio-card">
+            <div class="abc-top">
+              <div class="abc-av">{{ post.author_name|default:post.author.username|slice:":2"|upper }}</div>
+              <div>
+                <div class="abc-name">{{ post.author_name|default:post.author.username }}</div>
+                <div class="abc-role">{{ post.role|default:"" }}</div>
+              </div>
+            </div>
+            {% if post.author_bio %}
+              <p class="abc-about">{{ post.author_bio }}</p>
+            {% endif %}
+            <div class="abc-follow">
+              <a href="{% url 'normallist' %}" class="btn btn-ghost btn-sm">View All Articles</a>
+            </div>
+          </div>
+
+        </div>
+      </article>
+
+      <div class="load-more-wrap">
+        <a href="{% url 'normallist' %}" class="btn btn-ghost btn-lg">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><polyline points="15 18 9 12 15 6"/></svg>
+          Back to Listings
+        </a>
+      </div>
+
+    </div>
+
+    <aside class="right-col" aria-label="Sidebar">
+      <div class="sticky-sidebar">
+
+        <div class="widget">
+          <div class="widget-head">About the Author</div>
+          <div class="widget-body" style="text-align:center;">
+            <div class="w-author-av">{{ post.author_name|default:post.author.username|slice:":2"|upper }}</div>
+            <div class="w-author-name">{{ post.author_name|default:post.author.username }}</div>
+            <div class="w-author-role">{{ post.role|default:"" }}</div>
+            {% if post.author_bio %}
+              <p class="w-author-bio">{{ post.author_bio|truncatewords:22 }}</p>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="widget post-cta-widget">
+          <div class="widget-head">Get Weekly Articles</div>
+          <div class="widget-body">
+            <p class="nl-widget-desc">Top articles, guides, and career tips — delivered to your inbox every week.</p>
+            <div class="nl-widget-form">
+              <input type="email" placeholder="Your email address" />
+              <button class="btn btn-blue" style="width:100%;justify-content:center;">Subscribe Free</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </aside>
+
+  </div>
+</main>
+
+<div class="nl-band">
+  <div class="nl-inner">
+    <h2>Stay ahead of the curve</h2>
+    <p>Get the best new articles and career guides delivered to your inbox every week.</p>
+    <div class="nl-form">
+      <input type="email" placeholder="Your email address" aria-label="Email" />
+      <button class="btn-sub">Subscribe Now</button>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-inner">
+    <div class="footer-grid">
+      <div class="f-brand">
+        <div class="f-logo">
+          <div class="lb"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#fff"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div>
+          TechDirectory
+        </div>
+        <p>The leading directory for software courses and career guides — connecting educators and learners across India and beyond.</p>
+        <div class="socials">
+          <a class="f-si fb" href="#" aria-label="Facebook"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z"/></svg></a>
+          <a class="f-si li" href="#" aria-label="LinkedIn"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M16 8a6 6 0 016 6v7h-4v-7a2 2 0 00-2-2 2 2 0 00-2 2v7h-4v-7a6 6 0 016-6zM2 9h4v12H2z"/><circle cx="4" cy="4" r="2"/></svg></a>
+          <a class="f-si wa" href="#" aria-label="WhatsApp"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/></svg></a>
+        </div>
+      </div>
+      <div class="f-col">
+        <h4>Explore</h4>
+        <ul>
+          <li><a href="{% url 'normallist' %}">All Listings</a></li>
+          <li><a href="{% url 'normalpost' %}">Post a Listing</a></li>
+        </ul>
+      </div>
+      <div class="f-col">
+        <h4>Company</h4>
+        <ul>
+          <li><a href="#">About Us</a></li>
+          <li><a href="#">Contact</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2025 TechDirectory. All rights reserved.</p>
+      <div class="f-links">
+        <a href="#">Privacy Policy</a>
+        <a href="#">Terms of Use</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<nav class="bottom-nav" aria-label="Mobile navigation">
+  <a href="{% url 'home' %}" class="bn-item">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+    Home
+  </a>
+  <a href="{% url 'normallist' %}" class="bn-item on">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35"/></svg>
+    Browse
+  </a>
+  <a href="{% url 'normalpost' %}" class="bn-item">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+    Post
+  </a>
+</nav>
+
+<script>
+  function openSidebar() {
+    document.getElementById('sidebar').classList.add('open');
+    document.getElementById('overlay').classList.add('open');
+    document.getElementById('hamBtn').setAttribute('aria-expanded', 'true');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeSidebar() {
+    document.getElementById('sidebar').classList.remove('open');
+    document.getElementById('overlay').classList.remove('open');
+    document.getElementById('hamBtn').setAttribute('aria-expanded', 'false');
+    document.body.style.overflow = '';
+  }
+
+  window.addEventListener('scroll', () => {
+    const article = document.querySelector('.article-content');
+    if (!article) return;
+    const articleTop = article.offsetTop;
+    const articleHeight = article.offsetHeight;
+    const scrolled = window.scrollY - articleTop + window.innerHeight * 0.15;
+    const progress = Math.max(0, Math.min(100, (scrolled / articleHeight) * 100));
+    document.getElementById('readProgress').style.width = progress + '%';
+  });
+
+  function toggleSave(btn) {
+    btn.classList.toggle('saved');
+    const svg = btn.querySelector('svg');
+    if (btn.classList.contains('saved')) {
+      btn.style.background = 'var(--blue-light)';
+      btn.style.borderColor = 'var(--blue)';
+      svg.style.fill = 'var(--blue)';
+      svg.style.stroke = 'var(--blue)';
+    } else {
+      btn.style.background = '';
+      btn.style.borderColor = '';
+      svg.style.fill = '';
+      svg.style.stroke = '';
+    }
+  }
+
+  let liked = false, disliked = false;
+  function toggleReaction(type) {
+    const lb = document.getElementById('likeBtn');
+    const db = document.getElementById('dislikeBtn');
+    if (type === 'like') {
+      if (liked) { liked = false; lb.classList.remove('active'); }
+      else { liked = true; lb.classList.add('active'); if (disliked) { disliked = false; db.classList.remove('active'); } }
+    } else {
+      if (disliked) { disliked = false; db.classList.remove('active'); }
+      else { disliked = true; db.classList.add('active'); if (liked) { liked = false; lb.classList.remove('active'); } }
+    }
+  }
+
+  function handleShare() {
+    if (navigator.share) {
+      navigator.share({ title: document.title, url: window.location.href });
+    } else {
+      copyLink();
+    }
+  }
+
+  function copyLink() {
+    navigator.clipboard.writeText(window.location.href).then(() => {
+      const btn = document.querySelector('.copy-link-btn');
+      const orig = btn.innerHTML;
+      btn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><polyline points="20 6 9 17 4 12"/></svg> Copied!';
+      btn.style.color = '#1DA462';
+      btn.style.borderColor = '#1DA462';
+      btn.style.background = '#E6F5EE';
+      setTimeout(() => { btn.innerHTML = orig; btn.style.cssText = ''; }, 2200);
+    });
+  }
+</script>
+
+</body>
+</html>

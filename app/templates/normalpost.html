@@ -1,0 +1,1290 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no"/>
+  <meta name="theme-color" content="#0A66C2"/>
+  <title>Create Post — TechDirectory</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    html{font-size:16px;scroll-behavior:smooth;-webkit-text-size-adjust:100%;overflow-x:hidden}
+    body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#F0F2F5;color:#1C1E21;line-height:1.5;overflow-x:hidden;width:100%}
+    a{text-decoration:none;color:inherit}ul{list-style:none}img{max-width:100%;display:block}
+    button{cursor:pointer;border:none;background:none;font-family:inherit}
+    input,textarea,select{font-family:inherit;-webkit-appearance:none;appearance:none}
+
+    :root{
+      --blue:#0A66C2;--blue-dark:#004182;--blue-hover:#0958A5;--blue-light:#EBF3FB;
+      --black:#1C1E21;--grey-1:#3E4042;--grey-2:#65676B;--grey-3:#8A8D91;--grey-4:#BEC3C9;
+      --grey-bg:#F0F2F5;--white:#FFFFFF;--border:#DCE1E7;--green:#1DA462;--orange:#E07020;
+      --shadow-xs:0 1px 2px rgba(0,0,0,.06);--shadow-sm:0 2px 8px rgba(0,0,0,.08);
+      --shadow-md:0 4px 20px rgba(0,0,0,.10);--shadow-lg:0 8px 40px rgba(0,0,0,.14);
+      --r-sm:6px;--r-md:10px;--r-lg:14px;--r-xl:20px;
+      --header-h:58px;--bottom-nav-h:60px;--sidebar-w:270px;
+    }
+
+    /* ── OVERLAY ── */
+    .overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:400;opacity:0;pointer-events:none;transition:opacity .3s}
+    .overlay.open{opacity:1;pointer-events:all}
+
+    /* ── SIDEBAR ── */
+    .sidebar{position:fixed;top:0;left:0;width:var(--sidebar-w);height:100%;background:var(--white);z-index:500;transform:translateX(-100%);transition:transform .3s cubic-bezier(.4,0,.2,1);display:flex;flex-direction:column;overflow-y:auto}
+    .sidebar.open{transform:translateX(0)}
+    .sb-head{background:var(--blue);padding:16px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+    .sb-logo{display:flex;align-items:center;gap:9px;font-weight:800;font-size:1rem;color:#fff}
+    .sb-logo .lb{width:32px;height:32px;background:#fff;border-radius:6px;display:flex;align-items:center;justify-content:center}
+    .sb-logo .lb svg{width:18px;height:18px;fill:var(--blue)}
+    .sb-close{width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center}
+    .sb-close svg{width:16px;height:16px;stroke:#fff;stroke-width:2.5;fill:none}
+    .sb-profile{padding:14px 16px;display:flex;gap:10px;align-items:center;border-bottom:1px solid var(--border)}
+    .sb-av{width:40px;height:40px;border-radius:50%;background:var(--blue);color:#fff;font-weight:700;font-size:.85rem;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+    .sb-pi strong{display:block;font-size:.84rem;font-weight:700;color:var(--black)}
+    .sb-pi span{font-size:.71rem;color:var(--grey-2)}
+    .sb-nav{flex:1;padding:6px 0}
+    .sb-sec{font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--grey-3);padding:10px 16px 3px;display:block}
+    .sb-item{display:flex;align-items:center;gap:11px;padding:10px 16px;font-size:.84rem;font-weight:500;color:var(--grey-1);border-left:3px solid transparent;transition:background .15s,color .15s,border-color .15s}
+    .sb-item svg{width:17px;height:17px;stroke:var(--grey-2);fill:none;stroke-width:1.8;flex-shrink:0}
+    .sb-item:hover,.sb-item.act{background:var(--blue-light);color:var(--blue);border-left-color:var(--blue)}
+    .sb-item:hover svg,.sb-item.act svg{stroke:var(--blue)}
+    .sb-badge{margin-left:auto;background:var(--blue);color:#fff;font-size:.63rem;font-weight:700;padding:1px 7px;border-radius:20px}
+    .sb-foot{padding:12px 16px;border-top:1px solid var(--border);display:flex;gap:8px}
+    .sb-foot .btn{flex:1;padding:9px;font-size:.78rem}
+
+    /* ── HEADER ── */
+    .header{position:sticky;top:0;z-index:300;height:var(--header-h);background:var(--white);border-bottom:1px solid var(--border);box-shadow:var(--shadow-xs)}
+    .header-inner{max-width:1200px;margin:0 auto;height:100%;padding:0 16px;display:flex;align-items:center;gap:10px}
+    .ham{display:flex;flex-direction:column;justify-content:center;gap:4px;width:36px;height:36px;padding:7px;border-radius:var(--r-sm);flex-shrink:0;transition:background .2s}
+    .ham:hover{background:var(--grey-bg)}
+    .ham span{display:block;height:2px;background:var(--black);border-radius:2px}
+    .h-logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:1.05rem;color:var(--blue);flex-shrink:0;white-space:nowrap}
+    .h-logo .lb{width:32px;height:32px;background:var(--blue);border-radius:7px;display:flex;align-items:center;justify-content:center}
+    .h-logo .lb svg{width:18px;height:18px;fill:#fff}
+    .h-search{flex:1;position:relative;min-width:0;display:none}
+    .h-search input{width:100%;height:36px;padding:0 14px 0 36px;border:1.5px solid var(--border);border-radius:40px;background:var(--grey-bg);font-size:.83rem;color:var(--black);outline:none;transition:border-color .2s,background .2s}
+    .h-search input:focus{border-color:var(--blue);background:var(--white)}
+    .h-search input::placeholder{color:var(--grey-3)}
+    .h-si{position:absolute;left:11px;top:50%;transform:translateY(-50%);width:15px;height:15px;stroke:var(--grey-3);fill:none;stroke-width:2;pointer-events:none}
+    .h-actions{display:none;align-items:center;gap:6px;flex-shrink:0}
+    .desk-nav{display:none}
+
+    /* ── BUTTONS ── */
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:6px;font-size:.83rem;font-weight:600;padding:9px 18px;cursor:pointer;border:1.5px solid transparent;transition:all .2s;line-height:1;white-space:nowrap}
+    .btn svg{width:15px;height:15px;flex-shrink:0}
+    .btn-blue{background:var(--blue);color:#fff;border-color:var(--blue)}
+    .btn-blue:hover{background:var(--blue-hover);border-color:var(--blue-hover);box-shadow:0 2px 12px rgba(10,102,194,.28)}
+    .btn-outline{background:transparent;color:var(--blue);border-color:var(--blue)}
+    .btn-outline:hover{background:var(--blue-light)}
+    .btn-ghost{background:var(--grey-bg);color:var(--grey-1);border-color:var(--border)}
+    .btn-ghost:hover{background:var(--border)}
+    .btn-green{background:var(--green);color:#fff;border-color:var(--green)}
+    .btn-sm{padding:6px 13px;font-size:.77rem}
+    .btn-lg{padding:12px 26px;font-size:.9rem}
+
+    /* ── PAGE HERO ── */
+    .page-hero{background:linear-gradient(135deg,#004182 0%,#0A66C2 100%);padding:24px 16px 28px;position:relative;overflow:hidden}
+    .page-hero::after{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg width='120' height='120' viewBox='0 0 120 120' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='60' cy='60' r='50' fill='none' stroke='%23fff' stroke-opacity='.03' stroke-width='1.5'/%3E%3C/svg%3E") repeat;pointer-events:none}
+    .hero-inner{max-width:820px;margin:0 auto;position:relative;z-index:1;display:flex;align-items:center;gap:14px}
+    .hero-icon{width:46px;height:46px;background:rgba(255,255,255,.15);border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+    .hero-icon svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:2}
+    .hero-text h1{font-size:clamp(1.1rem,3.5vw,1.5rem);font-weight:800;color:#fff;letter-spacing:-.02em;line-height:1.2}
+    .hero-text p{font-size:.79rem;color:rgba(255,255,255,.72);margin-top:4px}
+
+    /* ── LAYOUT ── */
+    .page-body{max-width:820px;margin:0 auto;padding:22px 16px 56px;width:100%}
+
+    /* ── CARD ── */
+    .card{background:var(--white);border:1px solid var(--border);border-radius:var(--r-lg);overflow:hidden;margin-bottom:14px;box-shadow:var(--shadow-xs)}
+    .card-head{padding:13px 18px;border-bottom:1px solid var(--border);background:var(--grey-bg);display:flex;align-items:center;gap:10px}
+    .ch-ico{width:28px;height:28px;border-radius:7px;background:var(--blue-light);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+    .ch-ico svg{width:14px;height:14px;stroke:var(--blue);fill:none;stroke-width:2}
+    .ch-t{font-size:.85rem;font-weight:700;color:var(--black)}
+    .ch-s{font-size:.71rem;color:var(--grey-2);margin-top:1px}
+    .card-body{padding:18px}
+
+    /* ── FIELDS ── */
+    .field{margin-bottom:15px}
+    .field:last-child{margin-bottom:0}
+    .fl{display:block;font-size:.78rem;font-weight:700;color:var(--black);margin-bottom:5px}
+    .fl .r{color:var(--blue)}
+    .fh{display:block;font-size:.71rem;color:var(--grey-3);margin-bottom:5px;line-height:1.45}
+    .fi{width:100%;padding:10px 13px;border:1.5px solid var(--border);border-radius:var(--r-md);font-size:.86rem;color:var(--black);background:var(--grey-bg);outline:none;transition:border-color .2s,background .2s,box-shadow .2s}
+    .fi:focus{border-color:var(--blue);background:var(--white);box-shadow:0 0 0 3px rgba(10,102,194,.07)}
+    .fi::placeholder{color:var(--grey-3)}
+    textarea.fi{resize:vertical;min-height:88px;line-height:1.65}
+    select.fi{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%238A8D91' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 11px center;padding-right:32px;cursor:pointer}
+    .fi-lg{font-size:.97rem!important;font-weight:600!important;padding:13px!important}
+    .fc{font-size:.7rem;color:var(--grey-3);text-align:right;margin-top:3px}
+    .f2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:15px}
+    .f2 .field{margin-bottom:0}
+
+    /* ══ CATEGORY DROPDOWN ══ */
+    .cat-dropdown{position:relative;width:100%}
+    .cat-trigger{width:100%;display:flex;align-items:center;gap:12px;padding:12px 14px;border:1.5px solid var(--border);border-radius:var(--r-md);background:var(--grey-bg);cursor:pointer;transition:border-color .2s,background .2s,box-shadow .2s;user-select:none;-webkit-user-select:none;touch-action:manipulation;min-height:52px;-webkit-tap-highlight-color:transparent}
+    .cat-trigger:focus{outline:none}
+    .cat-trigger.open,.cat-trigger:focus-visible{border-color:var(--blue);background:var(--white);box-shadow:0 0 0 3px rgba(10,102,194,.07)}
+    .cat-trigger-icon{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:1.2rem;line-height:1;background:var(--blue-light);transition:background .2s,transform .2s}
+    .cat-trigger.open .cat-trigger-icon{background:var(--blue);transform:scale(1.05)}
+    .cat-trigger-text{flex:1;min-width:0;text-align:left}
+    .cat-trigger-label{font-size:.69rem;font-weight:700;color:var(--grey-3);display:block;line-height:1;margin-bottom:3px;text-transform:uppercase;letter-spacing:.04em}
+    .cat-trigger-val{font-size:.9rem;font-weight:700;color:var(--black);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .cat-trigger-val.placeholder{color:var(--grey-3);font-weight:500;font-size:.86rem}
+    .cat-chevron{width:20px;height:20px;flex-shrink:0;stroke:var(--grey-3);fill:none;stroke-width:2.2;transition:transform .25s cubic-bezier(.4,0,.2,1),stroke .2s}
+    .cat-trigger.open .cat-chevron{transform:rotate(180deg);stroke:var(--blue)}
+    .cat-panel{position:absolute;top:calc(100% + 6px);left:0;right:0;background:var(--white);border:1.5px solid var(--border);border-radius:var(--r-lg);box-shadow:var(--shadow-lg);z-index:350;overflow:hidden;opacity:0;transform:translateY(-8px) scale(.98);pointer-events:none;transition:opacity .22s cubic-bezier(.4,0,.2,1),transform .22s cubic-bezier(.4,0,.2,1)}
+    .cat-panel.open{opacity:1;transform:translateY(0) scale(1);pointer-events:all}
+    .cat-panel-head{padding:11px 16px;border-bottom:1px solid var(--border);background:var(--grey-bg);display:flex;align-items:center;gap:8px}
+    .cat-panel-head-txt{font-size:.72rem;font-weight:700;color:var(--grey-2);text-transform:uppercase;letter-spacing:.06em}
+    .cat-panel-close{margin-left:auto;width:28px;height:28px;border-radius:50%;background:var(--border);display:none;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+    .cat-panel-close svg{width:14px;height:14px;stroke:var(--grey-1);fill:none;stroke-width:2.5}
+    .cat-list{max-height:340px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+    .cat-list::-webkit-scrollbar{width:4px}
+    .cat-list::-webkit-scrollbar-track{background:transparent}
+    .cat-list::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
+    .cat-opt{display:flex;align-items:center;gap:12px;padding:13px 16px;cursor:pointer;transition:background .14s;border-bottom:1px solid var(--border);touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+    .cat-opt:last-child{border-bottom:none}
+    .cat-opt:hover{background:var(--blue-light)}
+    .cat-opt:active{background:#deeefb}
+    .cat-opt.selected{background:var(--blue-light)}
+    .cat-opt-icon{width:42px;height:42px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:1.25rem;line-height:1;flex-shrink:0;background:var(--grey-bg);transition:background .14s,transform .14s}
+    .cat-opt:hover .cat-opt-icon,.cat-opt.selected .cat-opt-icon{background:rgba(10,102,194,.1);transform:scale(1.06)}
+    .cat-opt-info{flex:1;min-width:0}
+    .cat-opt-name{font-size:.88rem;font-weight:700;color:var(--black);display:block;line-height:1.25}
+    .cat-opt-desc{font-size:.71rem;color:var(--grey-3);display:block;margin-top:2px;line-height:1.35}
+    .cat-opt-check{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--border);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .18s}
+    .cat-opt.selected .cat-opt-check{background:var(--blue);border-color:var(--blue)}
+    .cat-opt-check svg{width:11px;height:11px;stroke:#fff;fill:none;stroke-width:2.8;opacity:0;transition:opacity .15s}
+    .cat-opt.selected .cat-opt-check svg{opacity:1}
+    .cat-selected-badge{display:none;margin-top:9px;align-items:center;gap:10px;background:linear-gradient(135deg,rgba(10,102,194,.06),rgba(10,102,194,.1));border:1.5px solid rgba(10,102,194,.22);border-radius:var(--r-md);padding:10px 14px}
+    .cat-selected-badge.show{display:flex}
+    .csb-icon{font-size:1.1rem;line-height:1;flex-shrink:0}
+    .csb-text{font-size:.84rem;font-weight:700;color:var(--blue);flex:1;min-width:0}
+    .csb-check{display:flex;align-items:center;gap:4px;font-size:.71rem;font-weight:700;color:var(--green);flex-shrink:0}
+    .csb-check svg{width:13px;height:13px;stroke:var(--green);fill:none;stroke-width:2.5}
+
+    @media(max-width:767px){
+      .cat-panel{position:fixed;top:auto;bottom:0;left:0;right:0;border-radius:20px 20px 0 0;border-bottom:none;transform:translateY(30px) scale(1);max-height:82vh;display:flex;flex-direction:column;z-index:600}
+      .cat-panel.open{transform:translateY(0) scale(1)}
+      .cat-list{flex:1;overflow-y:auto;max-height:none;padding-bottom:env(safe-area-inset-bottom)}
+      .cat-panel-close{display:flex}
+      .cat-opt{padding:15px 16px}
+      .cat-opt-icon{width:46px;height:46px;font-size:1.35rem;border-radius:12px}
+      .cat-opt-name{font-size:.92rem}
+      .cat-opt-desc{font-size:.73rem}
+    }
+
+    /* ══════════════════════════════════════
+       RICH TEXT EDITOR
+    ══════════════════════════════════════ */
+    .rte-wrap{border:1.5px solid var(--border);border-radius:var(--r-md);background:var(--white);transition:border-color .2s,box-shadow .2s;overflow:hidden}
+    .rte-wrap:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px rgba(10,102,194,.07)}
+
+    /* Toolbar */
+    .rte-toolbar{
+      display:flex;align-items:center;gap:1px;
+      padding:6px 8px;background:var(--grey-bg);
+      border-bottom:1.5px solid var(--border);
+      overflow-x:auto;overflow-y:hidden;
+      -webkit-overflow-scrolling:touch;
+      scrollbar-width:none;
+      flex-wrap:nowrap;
+      min-height:42px;
+    }
+    .rte-toolbar::-webkit-scrollbar{display:none}
+    .rte-toolbar-hint{font-size:.65rem;color:var(--grey-3);padding:0 4px 0 6px;white-space:nowrap;flex-shrink:0;display:none}
+
+    .rb{
+      min-width:30px;height:28px;padding:0 5px;
+      border-radius:4px;display:inline-flex;align-items:center;justify-content:center;
+      font-size:.78rem;font-weight:700;color:var(--grey-1);
+      cursor:pointer;border:1px solid transparent;
+      transition:background .13s,color .13s;
+      user-select:none;-webkit-user-select:none;
+      flex-shrink:0;white-space:nowrap;
+      touch-action:manipulation;
+    }
+    .rb:hover,.rb:active{background:var(--border);color:var(--black)}
+    .rb.on{background:var(--blue-light);color:var(--blue);border-color:rgba(10,102,194,.28)}
+    .rb svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2.2;pointer-events:none;display:block;flex-shrink:0}
+    .rb-wide{min-width:44px;font-size:.72rem;gap:3px}
+    .r-sep{width:1px;height:18px;background:var(--border);margin:0 3px;flex-shrink:0}
+    .rte-group-label{font-size:.58rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--grey-4);padding:0 3px;flex-shrink:0;white-space:nowrap;align-self:center}
+
+    /* Editor body */
+    .rte-body{
+      min-height:240px;max-height:520px;overflow-y:auto;
+      padding:16px;outline:none;
+      font-size:.9rem;color:var(--black);line-height:1.78;
+      background:var(--white);
+      word-break:break-word;
+      -webkit-user-select:text;user-select:text;
+      -webkit-touch-callout:default;
+    }
+    .rte-body:empty::before{content:attr(data-ph);color:var(--grey-3);pointer-events:none;display:block}
+    .rte-body b,.rte-body strong{font-weight:700;color:var(--black)}
+    .rte-body i,.rte-body em{font-style:italic}
+    .rte-body u{text-decoration:underline}
+    .rte-body s,.rte-body strike{text-decoration:line-through;color:var(--grey-3)}
+    .rte-body h2{font-size:1.15rem;font-weight:800;color:var(--black);margin:20px 0 10px;padding-bottom:7px;border-bottom:2px solid var(--blue-light);letter-spacing:-.015em}
+    .rte-body h3{font-size:1rem;font-weight:700;color:var(--black);margin:16px 0 8px}
+    .rte-body p{margin-bottom:12px}
+    .rte-body ul{list-style:disc;padding-left:22px;margin:10px 0}
+    .rte-body ol{list-style:decimal;padding-left:22px;margin:10px 0}
+    .rte-body li{margin-bottom:6px;line-height:1.65;font-size:.9rem}
+    .rte-body blockquote{
+      border-left:4px solid var(--blue);
+      background:var(--blue-light);
+      padding:12px 16px;
+      margin:14px 0;
+      border-radius:0 var(--r-md) var(--r-md) 0;
+      font-style:italic;
+      font-size:.9rem;
+      color:var(--grey-1);
+      display:block;
+    }
+    .rte-body a{color:var(--blue);text-decoration:underline;text-underline-offset:2px}
+    .rte-body code{background:#F3F4F6;color:#D63384;padding:2px 6px;border-radius:4px;font-family:ui-monospace,monospace;font-size:.82rem}
+    .rte-body pre{background:#1C1E21;color:#E5E7EB;padding:14px 16px;border-radius:var(--r-md);margin:14px 0;overflow-x:auto;font-family:ui-monospace,monospace;font-size:.82rem;line-height:1.65}
+    .rte-body pre code{background:none;color:inherit;padding:0;border-radius:0;font-size:inherit}
+    .rte-body hr{border:none;border-top:2px solid var(--border);margin:20px 0}
+    .rte-body .rte-info{background:var(--blue-light);border:1px solid #B3CDE8;border-radius:var(--r-md);padding:14px 16px;margin:14px 0;display:flex;gap:10px;align-items:flex-start;font-size:.88rem;color:var(--blue-dark);line-height:1.6}
+    .rte-body .rte-info .ci{flex-shrink:0;margin-top:2px;width:18px;height:18px;stroke:var(--blue);fill:none;stroke-width:2}
+    .rte-body .rte-warn{background:#FFF8E1;border:1px solid #FFD54F;border-radius:var(--r-md);padding:14px 16px;margin:14px 0;display:flex;gap:10px;align-items:flex-start;font-size:.88rem;color:#78350F;line-height:1.6}
+    .rte-body .rte-warn .ci{flex-shrink:0;margin-top:2px;width:18px;height:18px;stroke:#F59E0B;fill:none;stroke-width:2}
+
+    .rte-foot{padding:5px 12px;border-top:1px solid var(--border);background:var(--grey-bg);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px}
+    .rte-counter{font-size:.7rem;color:var(--grey-3)}
+
+    /* ── TAGS ── */
+    .tags-box{border:1.5px solid var(--border);border-radius:var(--r-md);background:var(--grey-bg);padding:6px 9px;display:flex;flex-wrap:wrap;gap:5px;align-items:center;cursor:text;transition:border-color .2s,background .2s,box-shadow .2s;min-height:44px}
+    .tags-box:focus-within{border-color:var(--blue);background:var(--white);box-shadow:0 0 0 3px rgba(10,102,194,.07)}
+    .t-chip{display:inline-flex;align-items:center;gap:4px;background:var(--blue-light);color:var(--blue);border-radius:4px;padding:3px 8px;font-size:.74rem;font-weight:600;flex-shrink:0}
+    .t-chip .x{width:15px;height:15px;border-radius:50%;background:rgba(10,102,194,.18);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
+    .t-chip .x svg{width:8px;height:8px;stroke:var(--blue);fill:none;stroke-width:3;pointer-events:none}
+    .t-in{border:none!important;background:transparent!important;padding:2px 4px!important;font-size:.82rem!important;min-width:90px;flex:1;outline:none!important;box-shadow:none!important;color:var(--black)}
+
+    /* ── IMAGE UPLOAD ── */
+    .uz{border:2px dashed var(--border);border-radius:var(--r-lg);padding:26px 16px;text-align:center;cursor:pointer;transition:border-color .2s,background .2s;background:var(--grey-bg);position:relative}
+    .uz:hover{border-color:var(--blue);background:var(--blue-light)}
+    .uz input[type="file"]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+    .uz-ic{width:44px;height:44px;background:var(--blue-light);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 9px}
+    .uz-ic svg{width:19px;height:19px;stroke:var(--blue);fill:none;stroke-width:2}
+    .uz-t{font-size:.84rem;font-weight:700;color:var(--black);margin-bottom:3px}
+    .uz-s{font-size:.72rem;color:var(--grey-3)}
+    .uz-s em{color:var(--blue);font-style:normal;font-weight:600}
+
+    /* ── LINK DIALOG ── */
+    .ldlg{position:fixed;inset:0;z-index:800;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .2s}
+    .ldlg.open{opacity:1;pointer-events:all}
+    .ldlg-box{background:var(--white);border-radius:var(--r-lg);padding:22px;width:92%;max-width:340px;box-shadow:var(--shadow-lg);transform:translateY(10px) scale(.97);transition:transform .2s}
+    .ldlg.open .ldlg-box{transform:none}
+    .ldlg-box h3{font-size:.9rem;font-weight:700;margin-bottom:13px;color:var(--black)}
+    .ldlg-box input{width:100%;padding:9px 12px;margin-bottom:9px;border:1.5px solid var(--border);border-radius:var(--r-md);font-size:.84rem;color:var(--black);background:var(--grey-bg);outline:none;transition:border-color .2s;font-family:inherit}
+    .ldlg-box input:focus{border-color:var(--blue);background:var(--white)}
+    .ldlg-row{display:flex;gap:8px;justify-content:flex-end;margin-top:4px}
+
+    /* ── LIVE PREVIEW ── */
+    .pv-wrap{display:none;margin-bottom:14px;border:1.5px solid var(--blue);border-radius:var(--r-lg);overflow:hidden;box-shadow:0 0 0 4px rgba(10,102,194,.06)}
+    .pv-wrap.show{display:block}
+    .pv-lbl{background:var(--blue-light);padding:7px 16px;font-size:.72rem;font-weight:700;color:var(--blue);letter-spacing:.04em;text-transform:uppercase;border-bottom:1px solid var(--border)}
+    .pv-hero{background:linear-gradient(135deg,#004182 0%,#0A66C2 100%);padding:22px 20px}
+    .pv-badge{display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.15);color:#fff;font-size:.67rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;padding:3px 10px;border-radius:4px;margin-bottom:10px}
+    .pv-title{font-size:clamp(.95rem,3vw,1.4rem);font-weight:800;color:#fff;line-height:1.25;margin-bottom:8px}
+    .pv-excerpt{font-size:.8rem;color:rgba(255,255,255,.75);line-height:1.55;margin-bottom:14px}
+    .pv-author{display:flex;align-items:center;gap:9px}
+    .pv-av{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.2);color:#fff;font-size:.72rem;font-weight:700;display:flex;align-items:center;justify-content:center;border:2px solid rgba(255,255,255,.3);flex-shrink:0}
+    .pv-ai strong{display:block;font-size:.8rem;font-weight:700;color:#fff}
+    .pv-ai span{font-size:.68rem;color:rgba(255,255,255,.65)}
+    .pv-body{padding:16px 20px;background:var(--white)}
+    .pv-clbl{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--grey-3);margin-bottom:8px}
+    .pv-content{font-size:.83rem;color:var(--grey-1);line-height:1.7;max-height:130px;overflow:hidden;position:relative}
+    .pv-content::after{content:'';position:absolute;bottom:0;left:0;right:0;height:40px;background:linear-gradient(transparent,var(--white))}
+
+    /* ── ACTION BAR ── */
+    .act-bar{background:var(--white);border:1px solid var(--border);border-radius:var(--r-lg);padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .ab-l,.ab-r{display:flex;align-items:center;gap:8px}
+
+    /* ── TOAST ── */
+    .toast{position:fixed;bottom:calc(var(--bottom-nav-h) + 14px);left:50%;transform:translateX(-50%) translateY(6px);background:#1C1E21;color:#fff;font-size:.8rem;font-weight:600;padding:9px 20px;border-radius:50px;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:900;white-space:nowrap;box-shadow:var(--shadow-md)}
+    .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+    /* ── NEWSLETTER ── */
+    .nl-band{background:var(--blue);padding:36px 16px}
+    .nl-inner{max-width:520px;margin:0 auto;text-align:center}
+    .nl-inner h2{font-size:clamp(1rem,3vw,1.35rem);font-weight:800;color:#fff;margin-bottom:6px}
+    .nl-inner p{font-size:.8rem;color:rgba(255,255,255,.75);margin-bottom:18px;line-height:1.55}
+    .nl-form{display:flex;gap:8px;max-width:400px;margin:0 auto}
+    .nl-form input{flex:1;min-width:0;height:42px;padding:0 14px;border:none;border-radius:7px;font-size:.85rem;outline:none;background:rgba(255,255,255,.95);color:var(--black);font-family:inherit}
+    .nl-form button{flex-shrink:0;height:42px;padding:0 18px;background:#fff;color:var(--blue);border:none;border-radius:7px;font-size:.82rem;font-weight:700;cursor:pointer;transition:background .2s;font-family:inherit}
+    .nl-form button:hover{background:var(--blue-light)}
+
+    /* ── FOOTER ── */
+    footer{background:#1A1D20;padding:38px 16px 24px}
+    .footer-inner{max-width:1200px;margin:0 auto}
+    .footer-grid{display:grid;grid-template-columns:1fr;gap:26px;padding-bottom:26px;border-bottom:1px solid #2E3035}
+    .f-brand .f-logo{display:flex;align-items:center;gap:9px;font-size:1rem;font-weight:800;color:#fff;margin-bottom:10px}
+    .f-brand .f-logo .lb{width:30px;height:30px;background:var(--blue);border-radius:6px;display:flex;align-items:center;justify-content:center}
+    .f-brand .f-logo .lb svg{width:16px;height:16px;fill:#fff}
+    .f-brand p{font-size:.74rem;color:#777;line-height:1.65;max-width:230px}
+    .socials{display:flex;gap:9px;margin-top:14px}
+    .soc{width:34px;height:34px;border-radius:50%;background:#2A2D31;display:flex;align-items:center;justify-content:center;transition:background .2s,transform .18s;cursor:pointer;text-decoration:none}
+    .soc svg{width:15px;height:15px;fill:#888;transition:fill .2s}
+    .soc:hover{transform:translateY(-2px)}
+    .soc.fb:hover{background:#1877F2}.soc.fb:hover svg{fill:#fff}
+    .soc.li:hover{background:#0A66C2}.soc.li:hover svg{fill:#fff}
+    .soc.wa:hover{background:#25D366}.soc.wa:hover svg{fill:#fff}
+    .soc.yt:hover{background:#FF0000}.soc.yt:hover svg{fill:#fff}
+    .f-col h4{font-size:.75rem;font-weight:700;color:#ddd;margin-bottom:10px;text-transform:uppercase;letter-spacing:.05em}
+    .f-col li{margin-bottom:7px}
+    .f-col li a{font-size:.74rem;color:#777;transition:color .15s}
+    .f-col li a:hover{color:#90CAF9}
+    .f-bot{padding-top:18px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+    .f-bot p{font-size:.7rem;color:#555}
+    .f-links{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+    .f-links a{font-size:.7rem;color:#555;transition:color .15s}
+    .f-links a:hover{color:#90CAF9}
+
+    /* ── BOTTOM NAV ── */
+    .bnav{position:fixed;bottom:0;left:0;right:0;height:var(--bottom-nav-h);background:var(--white);border-top:1px solid var(--border);box-shadow:0 -2px 12px rgba(0,0,0,.07);z-index:300;display:flex;align-items:stretch;padding-bottom:env(safe-area-inset-bottom)}
+    .bn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 2px 0;font-size:.58rem;font-weight:600;color:var(--grey-3);cursor:pointer;transition:color .18s;text-decoration:none}
+    .bn.on{color:var(--blue)}
+    .bn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8}
+
+    /* ── RESPONSIVE ── */
+    @media(max-width:767px){
+      body{padding-bottom:calc(var(--bottom-nav-h) + env(safe-area-inset-bottom))}
+      .page-body{padding:14px 12px 48px}
+      .card-body{padding:14px}
+      .card{margin-bottom:10px;border-radius:12px}
+      .f2{grid-template-columns:1fr;gap:10px}
+      .act-bar{flex-direction:column;gap:8px}
+      .ab-l,.ab-r{width:100%}
+      .ab-r .btn,.ab-l .btn{width:100%;justify-content:center}
+      .nl-form{flex-direction:column}
+      .nl-form input,.nl-form button{width:100%}
+      .rte-toolbar-hint{display:flex;align-items:center}
+      .toast{bottom:calc(var(--bottom-nav-h) + 10px)}
+      .btn-lg{padding:14px 26px;font-size:.92rem}
+    }
+    @media(min-width:768px){
+      .bnav{display:none}
+      .ham{display:none}
+      .h-search{display:flex}
+      .h-actions{display:flex}
+      .desk-nav{display:flex;align-items:center;gap:2px;margin-left:8px}
+      .dn-link{display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 11px;font-size:.72rem;font-weight:600;color:var(--grey-2);border-bottom:2.5px solid transparent;transition:color .15s,border-color .15s;white-space:nowrap}
+      .dn-link svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.7}
+      .dn-link:hover{color:var(--black)}
+      .dn-link.on{color:var(--black);border-bottom-color:var(--black);font-weight:700}
+      .page-body{padding:24px 24px 60px}
+      .footer-grid{grid-template-columns:2fr 1fr 1fr 1fr}
+      .f-bot{flex-direction:row;justify-content:space-between;text-align:left}
+    }
+    @media(min-width:600px){.footer-grid{grid-template-columns:repeat(2,1fr)}}
+    @media(min-width:900px){.footer-grid{grid-template-columns:2fr 1fr 1fr 1fr}}
+  </style>
+</head>
+<body>
+
+<div class="overlay" id="overlay" onclick="overlayClick()"></div>
+
+<!-- LINK DIALOG -->
+<div class="ldlg" id="ldlg">
+  <div class="ldlg-box">
+    <h3>Insert Link</h3>
+    <input type="text" id="ld-text" placeholder="Link text (or leave blank to use selection)"/>
+    <input type="url" id="ld-url" placeholder="https://example.com"/>
+    <div class="ldlg-row">
+      <button class="btn btn-ghost btn-sm" onclick="closeLd()">Cancel</button>
+      <button class="btn btn-blue btn-sm" onclick="insertLd()">Insert</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- SIDEBAR -->
+<nav class="sidebar" id="sidebar">
+  <div class="sb-head">
+    <div class="sb-logo">
+      <div class="lb"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div>
+      TechDirectory
+    </div>
+    <button class="sb-close" onclick="closeSidebar()">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+  <div class="sb-profile">
+    <div class="sb-av">AK</div>
+    <div class="sb-pi"><strong>Arjun Kumar</strong><span>Member since 2024</span></div>
+  </div>
+  <div class="sb-nav">
+    <span class="sb-sec">Menu</span>
+    <a href="/" class="sb-item"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>Home</a>
+    <a href="#" class="sb-item"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>Browse Listings</a>
+    <a href="post.html" class="sb-item act"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5M18.586 3.414a2 2 0 112.828 2.828L12 15H9v-3l9.586-8.586z"/></svg>Create Post</a>
+    <a href="#" class="sb-item"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>Saved<span class="sb-badge">4</span></a>
+    <a href="#" class="sb-item"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0"/></svg>Notifications<span class="sb-badge">7</span></a>
+    <span class="sb-sec">Categories</span>
+    <a href="#" class="sb-item">💻 IT Training</a>
+    <a href="#" class="sb-item">📦 Packers &amp; Movers</a>
+    <a href="#" class="sb-item">📚 Coaching Centers</a>
+    <a href="#" class="sb-item">🏋️ Gyms &amp; Fitness</a>
+    <a href="#" class="sb-item">🏥 Doctors &amp; Clinics</a>
+    <a href="#" class="sb-item">🍽️ Restaurants &amp; Cafes</a>
+    <a href="#" class="sb-item">🏠 Real Estate</a>
+    <span class="sb-sec">Account</span>
+    <a href="#" class="sb-item"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>My Profile</a>
+    <a href="#" class="sb-item"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>My Posts</a>
+    <a href="#" class="sb-item"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>Settings</a>
+  </div>
+  <div class="sb-foot">
+    <button class="btn btn-outline btn-sm">Sign In</button>
+    <button class="btn btn-blue btn-sm">Post Now</button>
+  </div>
+</nav>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="header-inner">
+    <button class="ham" onclick="openSidebar()" aria-label="Open menu">
+      <span></span><span></span><span></span>
+    </button>
+    <a href="/" class="h-logo">
+      <div class="lb"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div>
+      TechDirectory
+    </a>
+    <nav class="desk-nav">
+      <a href="/" class="dn-link"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline stroke-linecap="round" stroke-linejoin="round" points="9 22 9 12 15 12 15 22"/></svg>Home</a>
+      <a href="#" class="dn-link"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"><circle stroke-linecap="round" cx="11" cy="11" r="8"/><line stroke-linecap="round" x1="21" y1="21" x2="16.65" y2="16.65"/></svg>Browse</a>
+      <a href="#" class="dn-link"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"><polyline stroke-linecap="round" stroke-linejoin="round" points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>Trending</a>
+      <a href="post.html" class="dn-link on"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5M18.586 3.414a2 2 0 112.828 2.828L12 15H9v-3l9.586-8.586z"/></svg>Post</a>
+    </nav>
+    <div class="h-search">
+      <svg class="h-si" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="search" placeholder="Search listings, topics, guides…"/>
+    </div>
+    <div class="h-actions">
+      <a href="post.html" class="btn btn-blue btn-sm">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Create Post
+      </a>
+    </div>
+  </div>
+</header>
+
+<!-- HERO -->
+<div class="page-hero">
+  <div class="hero-inner">
+    <div class="hero-icon">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5M18.586 3.414a2 2 0 112.828 2.828L12 15H9v-3l9.586-8.586z"/></svg>
+    </div>
+    <div class="hero-text">
+      <h1>Create a Post</h1>
+      <p>Share a listing with the TechDirectory community</p>
+    </div>
+  </div>
+</div>
+
+<!-- BODY -->
+<main class="page-body">
+
+  <!-- LIVE PREVIEW -->
+  <div class="pv-wrap" id="pvWrap">
+    <div class="pv-lbl">📄 Live Preview — how your post will look</div>
+    <div class="pv-hero">
+      <div class="pv-badge" id="pv-cat"><span id="pv-cat-icon"></span><span id="pv-cat-name">Category</span></div>
+      <div class="pv-title" id="pv-title">Your post title will appear here</div>
+      <div class="pv-excerpt" id="pv-excerpt">Your short description will appear here…</div>
+      <div class="pv-author">
+        <div class="pv-av" id="pv-av">?</div>
+        <div class="pv-ai"><strong id="pv-name">Author Name</strong><span id="pv-role">Role / Organisation</span></div>
+      </div>
+    </div>
+    <div class="pv-body">
+      <div class="pv-clbl">Content preview</div>
+      <div class="pv-content" id="pv-content">Your content will appear here…</div>
+    </div>
+  </div>
+
+  <form id="postForm" method="POST" enctype="multipart/form-data">
+    {% csrf_token %}
+
+    <!-- 1. TITLE & SUMMARY -->
+    <div class="card">
+      <div class="card-head">
+        <div class="ch-ico"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5M18.586 3.414a2 2 0 112.828 2.828L12 15H9v-3l9.586-8.586z"/></svg></div>
+        <div><div class="ch-t">Title &amp; Summary</div><div class="ch-s">What is your post about?</div></div>
+      </div>
+      <div class="card-body">
+        <div class="field">
+          <label class="fl" for="fTitle">Post Title <span class="r">*</span></label>
+          <input class="fi fi-lg" type="text" id="fTitle" name="title" placeholder="e.g. Top 5 IT Training Institutes in Bangalore with Placement Support" maxlength="120" oninput="cnt(this,'cTitle',120);syncPv()" required/>
+          <div class="fc"><span id="cTitle">0</span>/120</div>
+        </div>
+        <div class="field">
+          <label class="fl" for="fExcerpt">Short Description <span class="r">*</span></label>
+          <span class="fh">Shown as the preview line under the title in the feed</span>
+          <textarea class="fi" id="fExcerpt" name="excerpt" rows="3" placeholder="Briefly describe what readers will learn or find in this post…" maxlength="300" oninput="cnt(this,'cExcerpt',300);syncPv()" required></textarea>
+          <div class="fc"><span id="cExcerpt">0</span>/300</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. CATEGORY -->
+    <div class="card" style="overflow:visible">
+      <div class="card-head">
+        <div class="ch-ico"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/></svg></div>
+        <div><div class="ch-t">Business Category <span style="color:var(--blue)">*</span></div><div class="ch-s">Choose the type that fits your listing best</div></div>
+      </div>
+      <div class="card-body">
+        <div class="cat-dropdown" id="catDropdown">
+          <button type="button" class="cat-trigger" id="catTrigger"
+            onclick="toggleCatDropdown(event)"
+            aria-haspopup="listbox" aria-expanded="false">
+            <div class="cat-trigger-icon" id="catTriggerIcon">🏷️</div>
+            <div class="cat-trigger-text">
+              <span class="cat-trigger-label">Business Category</span>
+              <span class="cat-trigger-val placeholder" id="catTriggerVal">Tap to select a category…</span>
+            </div>
+            <svg class="cat-chevron" id="catChevron" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+              <polyline points="6 9 12 15 18 9"/>
+            </svg>
+          </button>
+          <div class="cat-panel" id="catPanel" role="listbox" aria-label="Business category">
+            <div class="cat-panel-head">
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--grey-3)" stroke-width="2"><path d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/></svg>
+              <span class="cat-panel-head-txt">Select Business Category</span>
+              <button type="button" class="cat-panel-close" onclick="closeCatDropdown()" aria-label="Close">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+              </button>
+            </div>
+            <div class="cat-list">
+              <div class="cat-opt" data-value="IT Training Institutes" data-icon="💻" onclick="selectCategory(this)" role="option" tabindex="0">
+                <div class="cat-opt-icon">💻</div>
+                <div class="cat-opt-info"><span class="cat-opt-name">IT Training Institutes</span><span class="cat-opt-desc">Software, coding bootcamps &amp; tech skill courses</span></div>
+                <div class="cat-opt-check"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+              </div>
+              <div class="cat-opt" data-value="Packers and Movers" data-icon="📦" onclick="selectCategory(this)" role="option" tabindex="0">
+                <div class="cat-opt-icon">📦</div>
+                <div class="cat-opt-info"><span class="cat-opt-name">Packers and Movers</span><span class="cat-opt-desc">Relocation, moving &amp; logistics services</span></div>
+                <div class="cat-opt-check"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+              </div>
+              <div class="cat-opt" data-value="Coaching centers / Tutors" data-icon="📚" onclick="selectCategory(this)" role="option" tabindex="0">
+                <div class="cat-opt-icon">📚</div>
+                <div class="cat-opt-info"><span class="cat-opt-name">Coaching Centers / Tutors</span><span class="cat-opt-desc">Academic coaching, entrance exam prep &amp; private tutors</span></div>
+                <div class="cat-opt-check"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+              </div>
+              <div class="cat-opt" data-value="Gyms and Fitness centers" data-icon="🏋️" onclick="selectCategory(this)" role="option" tabindex="0">
+                <div class="cat-opt-icon">🏋️</div>
+                <div class="cat-opt-info"><span class="cat-opt-name">Gyms and Fitness Centers</span><span class="cat-opt-desc">Gyms, yoga studios, crossfit &amp; wellness centers</span></div>
+                <div class="cat-opt-check"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+              </div>
+              <div class="cat-opt" data-value="Doctors and Clinics" data-icon="🏥" onclick="selectCategory(this)" role="option" tabindex="0">
+                <div class="cat-opt-icon">🏥</div>
+                <div class="cat-opt-info"><span class="cat-opt-name">Doctors and Clinics</span><span class="cat-opt-desc">Hospitals, clinics, specialists &amp; health services</span></div>
+                <div class="cat-opt-check"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+              </div>
+              <div class="cat-opt" data-value="Restaurants and Cafes" data-icon="🍽️" onclick="selectCategory(this)" role="option" tabindex="0">
+                <div class="cat-opt-icon">🍽️</div>
+                <div class="cat-opt-info"><span class="cat-opt-name">Restaurants and Cafes</span><span class="cat-opt-desc">Dining, cafes, food delivery &amp; catering services</span></div>
+                <div class="cat-opt-check"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+              </div>
+              <div class="cat-opt" data-value="Real Estate Agents" data-icon="🏠" onclick="selectCategory(this)" role="option" tabindex="0">
+                <div class="cat-opt-icon">🏠</div>
+                <div class="cat-opt-info"><span class="cat-opt-name">Real Estate Agents</span><span class="cat-opt-desc">Property buying, selling, renting &amp; brokers</span></div>
+                <div class="cat-opt-check"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="cat-selected-badge" id="catBadge">
+          <span class="csb-icon" id="csb-icon"></span>
+          <span class="csb-text" id="csb-text"></span>
+          <span class="csb-check"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Selected</span>
+        </div>
+        <input type="hidden" id="fCat" name="category" value=""/>
+      </div>
+    </div>
+
+    <!-- 3. CONTENT — RICH TEXT EDITOR -->
+    <div class="card">
+      <div class="card-head">
+        <div class="ch-ico"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h7"/></svg></div>
+        <div><div class="ch-t">Content <span style="color:var(--blue)">*</span></div><div class="ch-s">Select text then tap a toolbar button to format · scroll toolbar for more</div></div>
+      </div>
+      <div class="card-body">
+        <div class="rte-wrap" id="rteWrap">
+          <div class="rte-toolbar" id="rteBar"
+            onmousedown="event.preventDefault()"
+            ontouchstart="tbTouch(event)">
+            <button type="button" class="rb" id="rb-b"    title="Bold"          onclick="cmd('bold')"><b>B</b></button>
+            <button type="button" class="rb" id="rb-i"    title="Italic"        onclick="cmd('italic')"><i>I</i></button>
+            <button type="button" class="rb" id="rb-u"    title="Underline"     onclick="cmd('underline')"><u>U</u></button>
+            <button type="button" class="rb" id="rb-s"    title="Strikethrough" onclick="cmd('strikeThrough')"><s>S</s></button>
+            <div class="r-sep"></div>
+            <button type="button" class="rb" id="rb-h2"   title="Heading 2"     onclick="blk('h2')">H2</button>
+            <button type="button" class="rb" id="rb-h3"   title="Heading 3"     onclick="blk('h3')">H3</button>
+            <div class="r-sep"></div>
+            <button type="button" class="rb" id="rb-al"   title="Align left"    onclick="cmd('justifyLeft')"><svg viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="15" y2="12"/><line x1="3" y1="18" x2="18" y2="18"/></svg></button>
+            <button type="button" class="rb" id="rb-ac"   title="Align center"  onclick="cmd('justifyCenter')"><svg viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="6" y1="12" x2="18" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg></button>
+            <button type="button" class="rb" id="rb-ar"   title="Align right"   onclick="cmd('justifyRight')"><svg viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="9" y1="12" x2="21" y2="12"/><line x1="6" y1="18" x2="21" y2="18"/></svg></button>
+            <div class="r-sep"></div>
+            <button type="button" class="rb" id="rb-ul"   title="Bullet list"   onclick="cmd('insertUnorderedList')"><svg viewBox="0 0 24 24"><circle cx="4" cy="6" r="1.4" fill="currentColor" stroke="none"/><circle cx="4" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="4" cy="18" r="1.4" fill="currentColor" stroke="none"/><line x1="8" y1="6" x2="20" y2="6"/><line x1="8" y1="12" x2="20" y2="12"/><line x1="8" y1="18" x2="20" y2="18"/></svg></button>
+            <button type="button" class="rb" id="rb-ol"   title="Numbered list" onclick="cmd('insertOrderedList')"><svg viewBox="0 0 24 24"><line x1="10" y1="6" x2="21" y2="6"/><line x1="10" y1="12" x2="21" y2="12"/><line x1="10" y1="18" x2="21" y2="18"/><text x="1.5" y="8" font-size="6.5" fill="currentColor" stroke="none" font-family="sans-serif">1.</text><text x="1.5" y="14" font-size="6.5" fill="currentColor" stroke="none" font-family="sans-serif">2.</text><text x="1.5" y="20" font-size="6.5" fill="currentColor" stroke="none" font-family="sans-serif">3.</text></svg></button>
+            <div class="r-sep"></div>
+            <button type="button" class="rb" id="rb-bq"   title="Blockquote"    onclick="blkQuote()"><svg viewBox="0 0 24 24"><path d="M3 21c3 0 7-1 7-8V5c0-1.25-.756-2.017-2-2H4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2 1 0 1 0 1 1v1c0 1-1 2-2 2s-1 .008-1 1.031V20c0 1 0 1 1 1z"/><path d="M15 21c3 0 7-1 7-8V5c0-1.25-.757-2.017-2-2h-4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2h.75c0 2.25.25 4-2.75 4v3c0 1 0 1 1 1z"/></svg></button>
+            <button type="button" class="rb" id="rb-code" title="Inline code"   onclick="inlineCode()"><svg viewBox="0 0 24 24"><polyline stroke-linecap="round" stroke-linejoin="round" points="16 18 22 12 16 6"/><polyline stroke-linecap="round" stroke-linejoin="round" points="8 6 2 12 8 18"/></svg></button>
+            <button type="button" class="rb rb-wide" id="rb-pre" title="Code block" onclick="insertPre()"><svg viewBox="0 0 24 24" style="width:11px;height:11px"><rect x="2" y="3" width="20" height="18" rx="2"/><path stroke-linecap="round" d="M8 10l-3 2 3 2M16 10l3 2-3 2M12 8l-2 8"/></svg>Code</button>
+            <div class="r-sep"></div>
+            <button type="button" class="rb rb-wide" title="Info box"    onclick="insertCallout('info')"><svg viewBox="0 0 24 24" style="width:12px;height:12px"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="8" stroke-linecap="round" stroke-width="2.5"/><line x1="12" y1="12" x2="12" y2="16" stroke-linecap="round"/></svg>Info</button>
+            <button type="button" class="rb rb-wide" title="Warning box" onclick="insertCallout('warn')"><svg viewBox="0 0 24 24" style="width:12px;height:12px"><path stroke-linecap="round" stroke-linejoin="round" d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17" stroke-linecap="round" stroke-width="2.5"/></svg>Warn</button>
+            <div class="r-sep"></div>
+            <button type="button" class="rb" id="rb-lk" title="Insert link"    onclick="openLd()"><svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg></button>
+            <button type="button" class="rb rb-wide" title="Horizontal rule" onclick="insertHR()"><svg viewBox="0 0 24 24" style="width:11px;height:11px"><line x1="3" y1="12" x2="21" y2="12" stroke-width="2.5"/></svg>HR</button>
+            <div style="flex:1;min-width:6px"></div>
+            <button type="button" class="rb" id="rb-clear" title="Clear all" onclick="clearAll()" style="color:var(--grey-3);font-size:.65rem;padding:0 8px;white-space:nowrap">✕ Clear</button>
+            <div class="rte-toolbar-hint">← scroll</div>
+          </div>
+          <div class="rte-body" id="rteBody" contenteditable="true"
+            data-ph="Write your full content here… Select any text and use the toolbar above to format it."
+            oninput="rteSync()" onmouseup="rteState()" onfocus="rteState()"></div>
+          <div class="rte-foot">
+            <span class="rte-counter"><span id="rteCnt">0</span> characters</span>
+            <span class="rte-counter" style="font-size:.67rem">Tip: Highlight text → tap toolbar button</span>
+          </div>
+        </div>
+        <input type="hidden" id="fContent" name="content"/>
+      </div>
+    </div>
+
+    <!-- 4. AUTHOR INFO -->
+    <div class="card">
+      <div class="card-head">
+        <div class="ch-ico"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+        <div><div class="ch-t">About You</div><div class="ch-s">Your name and role shown on the published post</div></div>
+      </div>
+      <div class="card-body">
+        <div class="f2">
+          <div class="field">
+            <label class="fl" for="fName">Your Name <span class="r">*</span></label>
+            <input class="fi" type="text" id="fName" name="author_name" placeholder="Dr. Rahul Sharma" oninput="syncPv()" required/>
+          </div>
+          <div class="field">
+            <label class="fl" for="fRole">Role / Organisation</label>
+            <input class="fi" type="text" id="fRole" name="role" placeholder="IIT Delhi · AI Research Lead" oninput="syncPv()"/>
+          </div>
+        </div>
+        <div class="field">
+          <label class="fl" for="fEmail">Email <span style="font-weight:400;color:var(--grey-3)">(private, for notifications only)</span></label>
+          <input class="fi" type="email" id="fEmail" name="email" placeholder="you@example.com"/>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. TAGS -->
+    <div class="card">
+      <div class="card-head">
+        <div class="ch-ico"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/></svg></div>
+        <div><div class="ch-t">Tags</div><div class="ch-s">Press Enter or comma after each tag to add · up to 10</div></div>
+      </div>
+      <div class="card-body">
+        <div class="tags-box" id="tagsBox" onclick="document.getElementById('tEl').focus()">
+          <input class="fi t-in" id="tEl" placeholder="Add a tag and press Enter…" onkeydown="tagKey(event)"/>
+        </div>
+        <input type="hidden" id="fTags" name="tags"/>
+        <div class="fc" style="margin-top:5px"><span id="tagCnt">0</span>/10 tags</div>
+      </div>
+    </div>
+
+    <!-- 6. COVER IMAGE -->
+    <div class="card">
+      <div class="card-head">
+        <div class="ch-ico"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline stroke-linecap="round" stroke-linejoin="round" points="21 15 16 10 5 21"/></svg></div>
+        <div><div class="ch-t">Cover Image</div><div class="ch-s">Optional — makes your post stand out in the feed</div></div>
+      </div>
+      <div class="card-body">
+        <div class="uz" id="uzWrap">
+          <input type="file" name="cover_image" accept="image/*" onchange="imgPick(event)"/>
+          <div class="uz-ic"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><polyline stroke-linecap="round" stroke-linejoin="round" points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path stroke-linecap="round" stroke-linejoin="round" d="M20.39 18.39A5 5 0 0018 9h-1.26A8 8 0 103 16.3"/></svg></div>
+          <div class="uz-t">Click or drag &amp; drop an image</div>
+          <div class="uz-s">PNG, JPG, WEBP · <em>Max 5 MB</em></div>
+        </div>
+        <div id="imgPvWrap" style="display:none;margin-top:10px">
+          <img id="imgPv" src="" alt="Cover preview" style="width:100%;border-radius:var(--r-md);max-height:200px;object-fit:cover;border:1px solid var(--border)"/>
+          <button type="button" class="btn btn-ghost btn-sm" style="margin-top:8px" onclick="removeImg()">Remove image</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 7. COURSE DETAILS (IT Training only) -->
+    <div class="card" id="advCard" style="overflow:visible;display:none;">
+      <div class="card-head">
+        <div class="ch-ico"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path stroke-linecap="round" stroke-linejoin="round" d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg></div>
+        <div><div class="ch-t">Course Details</div><div class="ch-s">Price, duration, level, language — for IT training institutes</div></div>
+      </div>
+      <div class="card-body">
+        <div class="f2">
+          <div class="field"><label class="fl" for="fPrice">Price</label><input class="fi" type="text" id="fPrice" name="price" placeholder="e.g. ₹4,999 or Free"/></div>
+          <div class="field"><label class="fl" for="fDur">Duration</label><input class="fi" type="text" id="fDur" name="duration" placeholder="e.g. 40 hours / 8 weeks"/></div>
+        </div>
+        <div class="field"><label class="fl" for="fUrl">Website / Enrol Link</label><input class="fi" type="url" id="fUrl" name="website" placeholder="https://…"/></div>
+        <div class="f2">
+          <div class="field">
+            <label class="fl" for="fLevel">Skill Level</label>
+            <select class="fi" id="fLevel" name="level"><option value="">Any level</option><option>Beginner</option><option>Intermediate</option><option>Advanced</option></select>
+          </div>
+          <div class="field">
+            <label class="fl" for="fLang">Language</label>
+            <select class="fi" id="fLang" name="language"><option value="">Select…</option><option>English</option><option>Hindi</option><option>Tamil</option><option>Telugu</option><option>Kannada</option><option>Bengali</option><option>Other</option></select>
+          </div>
+        </div>
+        <div class="f2">
+          <div class="field"><label class="fl" for="fInst">Institute / Platform</label><input class="fi" type="text" id="fInst" name="institute" placeholder="e.g. Coursera, NPTEL, upGrad"/></div>
+          <div class="field">
+            <label class="fl" for="fCert">Certificate</label>
+            <select class="fi" id="fCert" name="certificate"><option value="">Not sure</option><option>Yes — Certificate provided</option><option>No certificate</option></select>
+          </div>
+        </div>
+        <div class="field">
+          <label class="fl" for="fBio">Author Bio</label>
+          <span class="fh">Shown at the bottom of your post</span>
+          <textarea class="fi" id="fBio" name="author_bio" rows="2" style="min-height:70px" placeholder="A short bio about yourself — background, expertise…"></textarea>
+        </div>
+        <div class="field">
+          <label class="fl" for="fSeo">SEO / Meta Description</label>
+          <span class="fh">Shown in search results (max 160 chars)</span>
+          <textarea class="fi" id="fSeo" name="meta_desc" rows="2" style="min-height:70px" maxlength="160" placeholder="Up to 160 characters…" oninput="cnt(this,'cSeo',160)"></textarea>
+          <div class="fc"><span id="cSeo">0</span>/160</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ACTION BAR -->
+    <div class="act-bar">
+      <div class="ab-l">
+        <button type="button" class="btn btn-ghost" id="draftBtn" onclick="saveDraft()">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/></svg>
+          Save Draft
+        </button>
+        <button type="button" class="btn btn-outline" id="pvBtn" onclick="togglePv()">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+          Preview
+        </button>
+      </div>
+      <div class="ab-r">
+        <button type="submit" class="btn btn-blue btn-lg" id="pubBtn">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Publish Post
+        </button>
+      </div>
+    </div>
+  </form>
+</main>
+
+<!-- NEWSLETTER -->
+<div class="nl-band">
+  <div class="nl-inner">
+    <h2>Stay ahead of the curve</h2>
+    <p>Get the best new courses, career guides and tech listings delivered to your inbox weekly.</p>
+    <div class="nl-form">
+      <input type="email" placeholder="Your email address"/>
+      <button type="button">Subscribe</button>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-grid">
+      <div class="f-brand">
+        <div class="f-logo"><div class="lb"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#fff"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div>TechDirectory</div>
+        <p>The leading directory for software courses and career guides — connecting educators and learners across India and beyond.</p>
+        <div class="socials">
+          <a class="soc fb" href="#"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z"/></svg></a>
+          <a class="soc li" href="#"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M16 8a6 6 0 016 6v7h-4v-7a2 2 0 00-2-2 2 2 0 00-2 2v7h-4v-7a6 6 0 016-6zM2 9h4v12H2z"/><circle cx="4" cy="4" r="2"/></svg></a>
+          <a class="soc wa" href="#"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/></svg></a>
+          <a class="soc yt" href="#"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M22.54 6.42a2.78 2.78 0 00-1.95-1.96C18.88 4 12 4 12 4s-6.88 0-8.59.46a2.78 2.78 0 00-1.95 1.96A29 29 0 001 12a29 29 0 00.46 5.58A2.78 2.78 0 003.41 19.6C5.12 20 12 20 12 20s6.88 0 8.59-.46a2.78 2.78 0 001.95-1.95A29 29 0 0023 12a29 29 0 00-.46-5.58z"/><polygon points="9.75 15.02 15.5 12 9.75 8.98 9.75 15.02" fill="#1A1D20"/></svg></a>
+        </div>
+      </div>
+      <div class="f-col"><h4>Explore</h4><ul><li><a href="#">All Listings</a></li><li><a href="#">Articles &amp; Guides</a></li><li><a href="#">Trending</a></li><li><a href="#">Free Courses</a></li><li><a href="#">Top Rated</a></li></ul></div>
+      <div class="f-col"><h4>Categories</h4><ul><li><a href="#">IT Training</a></li><li><a href="#">Coaching Centers</a></li><li><a href="#">Gyms &amp; Fitness</a></li><li><a href="#">Doctors &amp; Clinics</a></li><li><a href="#">Real Estate</a></li></ul></div>
+      <div class="f-col"><h4>Company</h4><ul><li><a href="#">About Us</a></li><li><a href="#">Post a Listing</a></li><li><a href="#">Advertise</a></li><li><a href="#">Contact</a></li><li><a href="#">Help Center</a></li></ul></div>
+    </div>
+    <div class="f-bot">
+      <p>© 2025 TechDirectory. All rights reserved.</p>
+      <div class="f-links"><a href="#">Privacy Policy</a><a href="#">Terms of Use</a><a href="#">Cookie Settings</a><a href="#">Sitemap</a></div>
+    </div>
+  </div>
+</footer>
+
+<!-- BOTTOM NAV -->
+<nav class="bnav">
+  <a href="/" class="bn"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline stroke-linecap="round" stroke-linejoin="round" points="9 22 9 12 15 12 15 22"/></svg>Home</a>
+  <a href="#" class="bn"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line stroke-linecap="round" x1="21" y1="21" x2="16.65" y2="16.65"/></svg>Browse</a>
+  <a href="post.html" class="bn on"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Post</a>
+  <a href="#" class="bn"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><polyline stroke-linecap="round" stroke-linejoin="round" points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>Trending</a>
+  <a href="#" class="bn"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Profile</a>
+</nav>
+
+<script>
+/* ════════════════════════════════════════════
+   SIDEBAR
+════════════════════════════════════════════ */
+function openSidebar(){
+  document.getElementById('sidebar').classList.add('open');
+  document.getElementById('overlay').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function closeSidebar(){
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('overlay').classList.remove('open');
+  document.body.style.overflow='';
+}
+function overlayClick(){
+  if(document.getElementById('sidebar').classList.contains('open')){
+    closeSidebar();
+  } else {
+    closeCatDropdown();
+  }
+}
+
+/* ════════════════════════════════════════════
+   CATEGORY DROPDOWN
+════════════════════════════════════════════ */
+let catOpen=false;
+function toggleCatDropdown(e){if(e)e.stopPropagation();catOpen?closeCatDropdown():openCatDropdown();}
+function openCatDropdown(){
+  catOpen=true;
+  document.getElementById('catTrigger').classList.add('open');
+  document.getElementById('catTrigger').setAttribute('aria-expanded','true');
+  document.getElementById('catPanel').classList.add('open');
+  if(window.innerWidth<768){document.getElementById('overlay').classList.add('open');document.body.style.overflow='hidden';}
+}
+function closeCatDropdown(){
+  if(!catOpen)return;
+  catOpen=false;
+  document.getElementById('catTrigger').classList.remove('open');
+  document.getElementById('catTrigger').setAttribute('aria-expanded','false');
+  document.getElementById('catPanel').classList.remove('open');
+  if(window.innerWidth<768&&!document.getElementById('sidebar').classList.contains('open')){
+    document.getElementById('overlay').classList.remove('open');document.body.style.overflow='';
+  }
+}
+function selectCategory(el){
+  const value=el.dataset.value,icon=el.dataset.icon;
+  document.getElementById('fCat').value=value;
+  document.getElementById('catTriggerIcon').textContent=icon;
+  const v=document.getElementById('catTriggerVal');
+  v.textContent=value;v.classList.remove('placeholder');
+  document.querySelectorAll('.cat-opt').forEach(o=>o.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('csb-icon').textContent=icon;
+  document.getElementById('csb-text').textContent=value;
+  document.getElementById('catBadge').classList.add('show');
+  const adv=document.getElementById('advCard');
+  if(value==='IT Training Institutes'){adv.style.display='block';}
+  else{
+    adv.style.display='none';
+    ['fPrice','fDur','fUrl','fLevel','fLang','fInst','fCert','fBio','fSeo'].forEach(id=>{document.getElementById(id).value='';});
+  }
+  closeCatDropdown();syncPv();toast('Category set: '+value);
+}
+document.addEventListener('click',function(e){
+  if(catOpen&&!document.getElementById('catDropdown').contains(e.target))closeCatDropdown();
+});
+document.getElementById('catTrigger').addEventListener('keydown',function(e){
+  if(e.key==='Enter'||e.key===' '){e.preventDefault();toggleCatDropdown();}
+  if(e.key==='Escape')closeCatDropdown();
+  if(e.key==='ArrowDown'&&catOpen){e.preventDefault();const f=document.querySelector('.cat-opt');if(f)f.focus();}
+});
+document.getElementById('catPanel').addEventListener('keydown',function(e){
+  if(e.key==='Escape'){closeCatDropdown();document.getElementById('catTrigger').focus();}
+  if(e.key==='Enter'){const o=e.target.closest('.cat-opt');if(o)selectCategory(o);}
+  if(e.key==='ArrowDown'){e.preventDefault();const n=document.activeElement.closest('.cat-opt');if(n&&n.nextElementSibling)n.nextElementSibling.focus();}
+  if(e.key==='ArrowUp'){e.preventDefault();const n=document.activeElement.closest('.cat-opt');if(n&&n.previousElementSibling)n.previousElementSibling.focus();}
+});
+
+/* ════════════════════════════════════════════
+   CHAR COUNTERS
+════════════════════════════════════════════ */
+function cnt(el,id,max){document.getElementById(id).textContent=el.value.length;}
+
+/* ════════════════════════════════════════════
+   RICH TEXT EDITOR
+════════════════════════════════════════════ */
+const RTE=document.getElementById('rteBody');
+let SEL=null;
+
+/* ── Selection persistence ── */
+function saveSel(){
+  const s=window.getSelection();
+  if(s&&s.rangeCount>0&&RTE.contains(s.anchorNode)){SEL=s.getRangeAt(0).cloneRange();}
+}
+function restoreSel(){
+  if(!SEL)return;
+  const s=window.getSelection();s.removeAllRanges();s.addRange(SEL);
+}
+document.addEventListener('selectionchange',function(){
+  if(document.activeElement===RTE||RTE.contains(document.activeElement)){saveSel();rteState();}
+});
+RTE.addEventListener('mouseup',saveSel);
+RTE.addEventListener('keyup',function(e){saveSel();});
+RTE.addEventListener('touchend',saveSel);
+RTE.addEventListener('focus',saveSel);
+
+/* ── Toolbar touch handler (prevent blur before cmd) ── */
+function tbTouch(e){const b=e.target.closest('.rb');if(b)e.preventDefault();}
+
+/* ── execCommand wrapper ── */
+function cmd(c){RTE.focus();restoreSel();document.execCommand(c,false,null);saveSel();rteState();rteSync();}
+
+/* ── Block format ── */
+function blk(tag){
+  RTE.focus();restoreSel();
+  const s=window.getSelection();
+  if(s&&s.rangeCount>0){
+    let n=s.anchorNode;
+    while(n&&n!==RTE){
+      if(n.nodeName&&n.nodeName.toLowerCase()===tag){
+        const p=document.createElement('p');while(n.firstChild)p.appendChild(n.firstChild);
+        n.parentNode.replaceChild(p,n);rteSync();rteState();return;
+      }
+      n=n.parentNode;
+    }
+  }
+  document.execCommand('formatBlock',false,tag);saveSel();rteState();rteSync();
+}
+
+/* ── Blockquote toggle ── */
+function blkQuote(){
+  RTE.focus();restoreSel();
+  const s=window.getSelection();let n=s&&s.anchorNode;
+  while(n&&n!==RTE){
+    if(n.nodeName&&n.nodeName.toLowerCase()==='blockquote'){document.execCommand('formatBlock',false,'p');rteSync();rteState();return;}
+    n=n.parentNode;
+  }
+  document.execCommand('formatBlock',false,'blockquote');saveSel();rteState();rteSync();
+}
+
+/* ── Inline code ── */
+function inlineCode(){
+  RTE.focus();restoreSel();
+  const s=window.getSelection();
+  if(s&&s.rangeCount>0&&!s.isCollapsed){const range=s.getRangeAt(0);const code=document.createElement('code');range.surroundContents(code);s.removeAllRanges();}
+  rteSync();
+}
+
+/* ── Code block ── */
+function insertPre(){
+  RTE.focus();restoreSel();
+  const s=window.getSelection();const txt=s&&s.rangeCount>0?s.toString():'// your code here';
+  const pre=document.createElement('pre');const code=document.createElement('code');
+  code.textContent=txt;pre.appendChild(code);
+  insertNodeAtCursor(pre);
+  /* ensure paragraph after */
+  ensureParaAfter(pre);
+  rteSync();
+}
+
+/* ── Info/Warn callout ── */
+function insertCallout(type){
+  RTE.focus();restoreSel();const isInfo=type==='info';
+  const div=document.createElement('div');div.className=isInfo?'rte-info':'rte-warn';
+  const svgStr=isInfo
+    ?'<svg class="ci" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="8" stroke-width="2.5"/><line x1="12" y1="12" x2="12" y2="16"/></svg>'
+    :'<svg class="ci" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17" stroke-width="2.5"/></svg>';
+  div.innerHTML=svgStr+'<span contenteditable="true">'+(isInfo?'💡 Note: Add your info message here.':'⚠️ Warning: Add your warning message here.')+'</span>';
+  insertNodeAtCursor(div);
+  ensureParaAfter(div);
+  rteSync();
+}
+
+/* ── HR ── */
+function insertHR(){
+  RTE.focus();restoreSel();
+  const hr=document.createElement('hr');
+  insertNodeAtCursor(hr);
+  ensureParaAfter(hr);
+  rteSync();
+}
+
+/* ── Generic: insert node at cursor position ── */
+function insertNodeAtCursor(node){
+  const s=window.getSelection();
+  if(SEL){
+    const r=SEL.cloneRange();r.collapse(false);r.insertNode(node);
+    r.setStartAfter(node);r.setEndAfter(node);
+    s.removeAllRanges();s.addRange(r);
+  } else {
+    RTE.appendChild(node);
+  }
+}
+
+/* ── Ensure there's an editable paragraph after a block element ── */
+function ensureParaAfter(node){
+  /* If next sibling already exists and is not a BR/empty text, skip */
+  const next=node.nextSibling;
+  if(next&&next.nodeType===1&&next.tagName!=='BR')return;
+  const p=document.createElement('p');p.innerHTML='<br/>';
+  node.after(p);
+  /* Move caret inside that paragraph */
+  const s=window.getSelection();
+  const r=document.createRange();
+  r.setStart(p,0);r.collapse(true);
+  s.removeAllRanges();s.addRange(r);
+  SEL=r.cloneRange();
+}
+
+/* ═══════════════════════════════════════════════
+   ENTER KEY HANDLER — THE CORE FIX
+   Intercept Enter inside block elements that
+   the browser doesn't naturally break out of:
+   blockquote, pre, .rte-info, .rte-warn
+═══════════════════════════════════════════════ */
+RTE.addEventListener('keydown', function(e){
+  if(e.key!=='Enter') return;
+
+  const s=window.getSelection();
+  if(!s||!s.rangeCount) return;
+  const range=s.getRangeAt(0);
+
+  /* Walk up from cursor to find if we're inside a "trap" element */
+  let node=range.startContainer;
+  let trapEl=null;
+  let trapTag=null;
+
+  while(node&&node!==RTE){
+    const tag=node.nodeType===1?node.tagName.toLowerCase():null;
+    if(tag==='blockquote'||tag==='pre'||(node.classList&&(node.classList.contains('rte-info')||node.classList.contains('rte-warn')))){
+      trapEl=node;
+      trapTag=tag||'div';
+      break;
+    }
+    node=node.parentNode;
+  }
+
+  if(!trapEl) return; /* Not in a trap — let browser handle it */
+
+  /* Shift+Enter inside any trap = soft newline (stay inside) */
+  if(e.shiftKey){
+    e.preventDefault();
+    document.execCommand('insertLineBreak');
+    rteSync();
+    return;
+  }
+
+  /* ── Are we at the very END of the trap element? ── */
+  const testRange=range.cloneRange();
+  testRange.selectNodeContents(trapEl);
+  testRange.setStart(range.endContainer,range.endOffset);
+  const atEnd=(testRange.toString().trim()==='');
+
+  if(atEnd){
+    /* ESCAPE OUT: insert a fresh <p> after the trap and move caret there */
+    e.preventDefault();
+
+    /* Remove a trailing empty <br> or empty text node inside trap if present */
+    const lastChild=trapEl.lastChild;
+    if(lastChild){
+      if(lastChild.nodeType===3&&lastChild.textContent.trim()===''){lastChild.remove();}
+      else if(lastChild.nodeName==='BR'){lastChild.remove();}
+    }
+
+    const p=document.createElement('p');p.innerHTML='<br/>';
+
+    /* Insert after trap, or append to RTE if trap is last child */
+    if(trapEl.nextSibling){
+      trapEl.parentNode.insertBefore(p,trapEl.nextSibling);
+    } else {
+      RTE.appendChild(p);
+    }
+
+    /* Move caret into new paragraph */
+    const r=document.createRange();
+    r.setStart(p,0);r.collapse(true);
+    s.removeAllRanges();s.addRange(r);
+    SEL=r.cloneRange();
+    rteSync();
+    return;
+  }
+
+  /* If NOT at end: inside pre, insert \n char; inside blockquote/callout, let browser handle */
+  if(trapTag==='pre'){
+    e.preventDefault();
+    document.execCommand('insertText',false,'\n');
+    rteSync();
+  }
+  /* For blockquote and callouts, browser default (new line inside) is fine when not at end */
+});
+
+/* ── Toolbar state sync ── */
+function rteState(){
+  try{
+    document.getElementById('rb-b').classList.toggle('on',document.queryCommandState('bold'));
+    document.getElementById('rb-i').classList.toggle('on',document.queryCommandState('italic'));
+    document.getElementById('rb-u').classList.toggle('on',document.queryCommandState('underline'));
+    document.getElementById('rb-s').classList.toggle('on',document.queryCommandState('strikeThrough'));
+    document.getElementById('rb-ul').classList.toggle('on',document.queryCommandState('insertUnorderedList'));
+    document.getElementById('rb-ol').classList.toggle('on',document.queryCommandState('insertOrderedList'));
+    document.getElementById('rb-al').classList.toggle('on',document.queryCommandState('justifyLeft'));
+    document.getElementById('rb-ac').classList.toggle('on',document.queryCommandState('justifyCenter'));
+    document.getElementById('rb-ar').classList.toggle('on',document.queryCommandState('justifyRight'));
+    const blkVal=(document.queryCommandValue('formatBlock')||'').toLowerCase();
+    document.getElementById('rb-h2').classList.toggle('on',blkVal==='h2');
+    document.getElementById('rb-h3').classList.toggle('on',blkVal==='h3');
+    document.getElementById('rb-bq').classList.toggle('on',blkVal==='blockquote');
+  }catch(err){}
+}
+
+/* ── Sync hidden input + preview ── */
+function rteSync(){
+  document.getElementById('fContent').value=RTE.innerHTML;
+  document.getElementById('rteCnt').textContent=RTE.innerText.trim().length;
+  syncPv();
+}
+
+/* ── Clear all ── */
+function clearAll(){
+  if(!RTE.innerText.trim())return;
+  if(!confirm('Clear all content from the editor?'))return;
+  RTE.innerHTML='';SEL=null;rteSync();rteState();RTE.focus();toast('Editor cleared');
+}
+
+/* ════════════════════════════════════════════
+   LINK DIALOG
+════════════════════════════════════════════ */
+function openLd(){
+  saveSel();const s=window.getSelection();
+  if(s&&s.toString())document.getElementById('ld-text').value=s.toString();
+  document.getElementById('ldlg').classList.add('open');
+  setTimeout(()=>document.getElementById('ld-url').focus(),80);
+}
+function closeLd(){document.getElementById('ldlg').classList.remove('open');}
+function insertLd(){
+  const url=document.getElementById('ld-url').value.trim();
+  const txt=document.getElementById('ld-text').value.trim();
+  if(!url){document.getElementById('ld-url').focus();return;}
+  RTE.focus();restoreSel();
+  const s=window.getSelection();
+  if(s&&s.rangeCount>0&&!s.isCollapsed){document.execCommand('createLink',false,url);}
+  else{const a=document.createElement('a');a.href=url;a.textContent=txt||url;if(SEL){SEL.deleteContents();SEL.insertNode(a);}}
+  document.getElementById('ld-url').value='';document.getElementById('ld-text').value='';
+  closeLd();rteSync();
+}
+document.getElementById('ldlg').addEventListener('click',e=>{if(e.target===document.getElementById('ldlg'))closeLd();});
+
+/* ════════════════════════════════════════════
+   TAGS
+════════════════════════════════════════════ */
+function tagKey(e){
+  if(e.key==='Enter'||e.key===','){
+    e.preventDefault();const el=document.getElementById('tEl');const v=el.value.trim().replace(/,+$/,'');
+    if(!v)return;
+    if(document.querySelectorAll('#tagsBox .t-chip').length>=10){toast('Max 10 tags');return;}
+    addChip(v);el.value='';
+  } else if(e.key==='Backspace'&&!document.getElementById('tEl').value){
+    const chips=document.querySelectorAll('#tagsBox .t-chip');
+    if(chips.length){chips[chips.length-1].remove();syncTags();}
+  }
+}
+function addChip(v){
+  const el=document.getElementById('tEl');const c=document.createElement('span');
+  c.className='t-chip';c.dataset.val=v;
+  c.innerHTML=esc(v)+'<span class="x" onclick="this.parentElement.remove();syncTags()"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span>';
+  document.getElementById('tagsBox').insertBefore(c,el);syncTags();
+}
+function syncTags(){
+  const chips=document.querySelectorAll('#tagsBox .t-chip');
+  document.getElementById('fTags').value=Array.from(chips).map(c=>c.dataset.val).join(',');
+  document.getElementById('tagCnt').textContent=chips.length;
+}
+function esc(s){const d=document.createElement('div');d.textContent=s;return d.innerHTML;}
+
+/* ════════════════════════════════════════════
+   IMAGE UPLOAD
+════════════════════════════════════════════ */
+function imgPick(e){
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=ev=>{
+    document.getElementById('imgPv').src=ev.target.result;
+    document.getElementById('imgPvWrap').style.display='block';
+    document.getElementById('uzWrap').style.display='none';
+  };
+  r.readAsDataURL(f);
+}
+function removeImg(){
+  document.getElementById('imgPv').src='';
+  document.getElementById('imgPvWrap').style.display='none';
+  document.getElementById('uzWrap').style.display='block';
+}
+const UZ=document.getElementById('uzWrap');
+UZ.addEventListener('dragover',e=>{e.preventDefault();UZ.style.borderColor='var(--blue)';UZ.style.background='var(--blue-light)';});
+UZ.addEventListener('dragleave',()=>{UZ.style.borderColor='';UZ.style.background='';});
+UZ.addEventListener('drop',e=>{
+  e.preventDefault();UZ.style.borderColor='';UZ.style.background='';
+  const f=e.dataTransfer.files[0];
+  if(f&&f.type.startsWith('image/')){
+    const r=new FileReader();
+    r.onload=ev=>{document.getElementById('imgPv').src=ev.target.result;document.getElementById('imgPvWrap').style.display='block';UZ.style.display='none';};
+    r.readAsDataURL(f);
+  }
+});
+
+/* ════════════════════════════════════════════
+   LIVE PREVIEW
+════════════════════════════════════════════ */
+function syncPv(){
+  const t=document.getElementById('fTitle').value||'Your post title will appear here';
+  const ex=document.getElementById('fExcerpt').value||'Your short description will appear here…';
+  const n=document.getElementById('fName').value||'Author Name';
+  const r=document.getElementById('fRole').value||'Role / Organisation';
+  const catVal=document.getElementById('fCat').value||'Category';
+  const catIcon=document.getElementById('catTriggerIcon').textContent;
+  const ini=n.trim().split(/\s+/).map(w=>w[0]).join('').toUpperCase().slice(0,2)||'?';
+  document.getElementById('pv-title').textContent=t;
+  document.getElementById('pv-excerpt').textContent=ex;
+  document.getElementById('pv-name').textContent=n;
+  document.getElementById('pv-role').textContent=r;
+  document.getElementById('pv-cat-icon').textContent=catIcon==='🏷️'?'':catIcon+' ';
+  document.getElementById('pv-cat-name').textContent=catVal;
+  document.getElementById('pv-av').textContent=ini;
+  document.getElementById('pv-content').innerHTML=RTE.innerHTML||'Your content will appear here…';
+}
+
+let pvOn=false;
+function togglePv(){
+  pvOn=!pvOn;syncPv();
+  const w=document.getElementById('pvWrap'),b=document.getElementById('pvBtn');
+  w.classList.toggle('show',pvOn);
+  b.classList.toggle('btn-blue',pvOn);b.classList.toggle('btn-outline',!pvOn);
+  if(pvOn)w.scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+/* ════════════════════════════════════════════
+   TOAST
+════════════════════════════════════════════ */
+function toast(msg,ms=2400){
+  const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),ms);
+}
+
+/* ════════════════════════════════════════════
+   SAVE DRAFT
+════════════════════════════════════════════ */
+function saveDraft(){
+  document.getElementById('fContent').value=RTE.innerHTML;
+  const b=document.getElementById('draftBtn'),prev=b.innerHTML;
+  b.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="14" height="14"><polyline points="20 6 9 17 4 12"/></svg> Saved!';
+  b.style.cssText='color:var(--green);border-color:var(--green)';
+  toast('Draft saved ✓');
+  setTimeout(()=>{b.innerHTML=prev;b.style.cssText='';},2400);
+}
+</script>
+</body>
+</html>

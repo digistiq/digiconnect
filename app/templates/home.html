@@ -1,0 +1,1473 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0A66C2" />
+  <title>TechDirectory — Software Course Listings</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+        .card-link {
+            display: block;
+            text-decoration: none;
+            color: inherit;
+          }
+
+          .card-link:hover {
+             text-decoration: none;
+        }
+    /* =====================================================
+       RESET & BASE
+    ===================================================== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: 16px; scroll-behavior: smooth; -webkit-text-size-adjust: 100%; overflow-x: hidden; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #F0F2F5;
+      color: #1C1E21;
+      line-height: 1.5;
+      overflow-x: hidden;
+      width: 100%;
+    }
+    a { text-decoration: none; color: inherit; }
+    ul { list-style: none; }
+    img { max-width: 100%; display: block; }
+    button { cursor: pointer; border: none; background: none; font-family: inherit; }
+    input, textarea, select {
+      font-family: inherit;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    /* =====================================================
+       DESIGN TOKENS
+    ===================================================== */
+    :root {
+      --blue:          #0A66C2;
+      --blue-dark:     #004182;
+      --blue-hover:    #0958A5;
+      --blue-light:    #EBF3FB;
+      --black:         #1C1E21;
+      --grey-1:        #3E4042;
+      --grey-2:        #65676B;
+      --grey-3:        #8A8D91;
+      --grey-4:        #BEC3C9;
+      --grey-bg:       #F0F2F5;
+      --white:         #FFFFFF;
+      --border:        #DCE1E7;
+      --shadow-xs:     0 1px 2px rgba(0,0,0,.06);
+      --shadow-sm:     0 2px 8px rgba(0,0,0,.08);
+      --shadow-md:     0 4px 20px rgba(0,0,0,.10);
+      --shadow-lg:     0 8px 40px rgba(0,0,0,.14);
+      --r-sm:          6px;
+      --r-md:          10px;
+      --r-lg:          14px;
+      --r-xl:          20px;
+      --header-h:      58px;
+      --bottom-nav-h:  60px;
+      --sidebar-w:     270px;
+
+      --fb:   #1877F2;
+      --li:   #0A66C2;
+      --ig:   #E1306C;
+      --wa:   #25D366;
+      --yt:   #FF0000;
+    }
+
+    /* =====================================================
+       OVERLAY
+    ===================================================== */
+    .overlay {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,.5);
+      z-index: 400;
+      opacity: 0; pointer-events: none;
+      transition: opacity .3s;
+    }
+    .overlay.open { opacity: 1; pointer-events: all; }
+
+    /* =====================================================
+       OFF-CANVAS SIDEBAR
+    ===================================================== */
+    .sidebar {
+      position: fixed;
+      top: 0; left: 0;
+      width: var(--sidebar-w);
+      height: 100%;
+      background: var(--white);
+      z-index: 500;
+      transform: translateX(-100%);
+      transition: transform .3s cubic-bezier(.4,0,.2,1);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+    .sidebar.open { transform: translateX(0); }
+
+    .sb-head {
+      background: var(--blue);
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+    .sb-logo {
+      display: flex; align-items: center; gap: 9px;
+      font-weight: 800; font-size: 1rem; color: #fff;
+    }
+    .sb-logo .lb {
+      width: 32px; height: 32px;
+      background: #fff; border-radius: 6px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .sb-logo .lb svg { width: 18px; height: 18px; fill: var(--blue); }
+    .sb-close {
+      width: 32px; height: 32px; border-radius: 50%;
+      background: rgba(255,255,255,.18);
+      display: flex; align-items: center; justify-content: center; color: #fff;
+    }
+    .sb-close svg { width: 16px; height: 16px; stroke: #fff; stroke-width: 2.5; fill: none; }
+
+    .sb-profile {
+      padding: 16px;
+      display: flex; gap: 12px; align-items: center;
+      border-bottom: 1px solid var(--border);
+    }
+    .sb-av {
+      width: 44px; height: 44px; border-radius: 50%;
+      background: var(--blue);
+      color: #fff; font-weight: 700; font-size: .9rem;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .sb-profile-info strong { display: block; font-size: .85rem; font-weight: 700; }
+    .sb-profile-info span { font-size: .73rem; color: var(--grey-2); }
+
+    .sb-nav { flex: 1; padding: 8px 0; }
+    .sb-label {
+      font-size: .67rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: .08em; color: var(--grey-3);
+      padding: 12px 16px 4px;
+    }
+    .sb-item {
+      display: flex; align-items: center; gap: 12px;
+      padding: 11px 16px;
+      font-size: .85rem; font-weight: 500; color: var(--grey-1);
+      border-left: 3px solid transparent;
+      transition: background .15s, color .15s, border-color .15s;
+    }
+    .sb-item svg { width: 18px; height: 18px; stroke: var(--grey-2); fill: none; stroke-width: 1.8; flex-shrink: 0; transition: stroke .15s; }
+    .sb-item:hover, .sb-item.active {
+      background: var(--blue-light); color: var(--blue);
+      border-left-color: var(--blue);
+    }
+    .sb-item:hover svg, .sb-item.active svg { stroke: var(--blue); }
+    .sb-count {
+      margin-left: auto; background: var(--blue); color: #fff;
+      font-size: .65rem; font-weight: 700; padding: 1px 7px; border-radius: 20px;
+    }
+
+    .sb-footer {
+      padding: 14px 16px;
+      border-top: 1px solid var(--border);
+      display: flex; gap: 8px;
+    }
+    .sb-footer .btn { flex: 1; padding: 9px; font-size: .8rem; }
+
+    /* =====================================================
+       HEADER
+    ===================================================== */
+    .header {
+      position: sticky; top: 0; z-index: 300;
+      height: var(--header-h);
+      background: var(--white);
+      border-bottom: 1px solid var(--border);
+      box-shadow: var(--shadow-xs);
+    }
+    .header-inner {
+      max-width: 1200px; margin: 0 auto;
+      height: 100%; padding: 0 16px;
+      display: flex; align-items: center; gap: 10px;
+    }
+
+    /* Hamburger — shown on mobile, hidden on desktop */
+    .ham {
+      display: flex; flex-direction: column; justify-content: center;
+      gap: 4px; width: 36px; height: 36px; padding: 7px;
+      border-radius: var(--r-sm); flex-shrink: 0;
+      transition: background .2s;
+    }
+    .ham:hover { background: var(--grey-bg); }
+    .ham span { display: block; height: 2px; background: var(--black); border-radius: 2px; }
+
+    /* Logo */
+    .h-logo {
+      display: flex; align-items: center; gap: 8px;
+      font-weight: 800; font-size: 1.05rem; color: var(--blue);
+      flex-shrink: 0; white-space: nowrap;
+    }
+    .h-logo .lb {
+      width: 32px; height: 32px; background: var(--blue);
+      border-radius: 7px; display: flex; align-items: center; justify-content: center;
+    }
+    .h-logo .lb svg { width: 18px; height: 18px; fill: #fff; }
+
+    /* Logo text: visible on mobile too (user requested logo OR text) */
+    .h-logo-text { display: block; }
+
+    /* Search — hidden on mobile, shown on desktop */
+    .h-search {
+      flex: 1; position: relative; min-width: 0;
+      display: none;
+    }
+    .h-search input {
+      width: 100%; height: 36px;
+      padding: 0 14px 0 36px;
+      border: 1.5px solid var(--border);
+      border-radius: 40px;
+      background: var(--grey-bg);
+      font-size: .83rem; color: var(--black);
+      outline: none; transition: border-color .2s, background .2s;
+    }
+    .h-search input:focus { border-color: var(--blue); background: var(--white); }
+    .h-search input::placeholder { color: var(--grey-3); }
+    .h-search-ic {
+      position: absolute; left: 11px; top: 50%; transform: translateY(-50%);
+      width: 15px; height: 15px; stroke: var(--grey-3); fill: none; stroke-width: 2;
+    }
+
+    /* Actions — hidden on mobile, shown on desktop */
+    .h-actions { display: none; align-items: center; gap: 6px; flex-shrink: 0; }
+    .h-post-btn { display: none; }
+
+    /* Desktop nav — hidden on mobile */
+    .desk-nav { display: none; }
+
+    /* =====================================================
+       BUTTONS
+    ===================================================== */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      gap: 7px; border-radius: 6px;
+      font-size: .83rem; font-weight: 600;
+      padding: 9px 18px; cursor: pointer;
+      border: 1.5px solid transparent;
+      transition: all .2s; line-height: 1; white-space: nowrap;
+    }
+    .btn svg { width: 15px; height: 15px; }
+    .btn-blue { background: var(--blue); color: #fff; border-color: var(--blue); }
+    .btn-blue:hover { background: var(--blue-hover); border-color: var(--blue-hover); box-shadow: 0 2px 12px rgba(10,102,194,.3); }
+    .btn-outline { background: transparent; color: var(--blue); border-color: var(--blue); }
+    .btn-outline:hover { background: var(--blue-light); }
+    .btn-ghost { background: var(--grey-bg); color: var(--grey-1); border-color: var(--border); }
+    .btn-ghost:hover { background: var(--border); }
+    .btn-sm { padding: 6px 14px; font-size: .77rem; }
+    .btn-lg { padding: 11px 24px; font-size: .9rem; }
+
+    /* =====================================================
+       PAGE HERO
+    ===================================================== */
+    .page-hero {
+      background: linear-gradient(135deg, #004182 0%, #0A66C2 100%);
+      padding: 36px 16px 40px;
+      position: relative; overflow: hidden;
+    }
+    .page-hero::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='50' cy='50' r='40' fill='none' stroke='%23fff' stroke-opacity='.04' stroke-width='1'/%3E%3Ccircle cx='50' cy='50' r='20' fill='none' stroke='%23fff' stroke-opacity='.04' stroke-width='1'/%3E%3C/svg%3E") repeat;
+      pointer-events: none;
+    }
+    .hero-inner { max-width: 1200px; margin: 0 auto; position: relative; z-index: 1; }
+    .hero-tag {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: rgba(255,255,255,.12); color: #fff;
+      font-size: .72rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: .07em;
+      padding: 4px 11px; border-radius: 4px; margin-bottom: 14px;
+      backdrop-filter: blur(6px);
+    }
+    .hero-h1 {
+      font-size: clamp(1.5rem, 4.5vw, 2.6rem);
+      font-weight: 800; color: #fff;
+      line-height: 1.2; letter-spacing: -.02em;
+      margin-bottom: 10px;
+    }
+    .hero-h1 em { font-style: normal; color: #90CAF9; }
+    .hero-sub {
+      font-size: clamp(.85rem, 2vw, 1rem);
+      color: rgba(255,255,255,.78);
+      max-width: 520px; line-height: 1.6;
+      margin-bottom: 22px;
+    }
+    .hero-btns { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn-white { background: #fff; color: var(--blue); border-color: #fff; }
+    .btn-white:hover { background: #EBF3FB; }
+    .btn-ghost-w { background: rgba(255,255,255,.12); color: #fff; border-color: rgba(255,255,255,.3); }
+    .btn-ghost-w:hover { background: rgba(255,255,255,.22); }
+
+    /* Stats bar */
+    .stats-bar {
+      background: var(--white);
+      border-bottom: 1px solid var(--border);
+    }
+    .stats-bar-inner {
+      max-width: 1200px; margin: 0 auto;
+      display: flex; overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .stats-bar-inner::-webkit-scrollbar { display: none; }
+    .stat-cell {
+      flex: 1; min-width: 100px;
+      display: flex; flex-direction: column; align-items: center;
+      padding: 14px 12px;
+      border-right: 1px solid var(--border);
+      text-align: center; gap: 2px;
+    }
+    .stat-cell:last-child { border-right: none; }
+    .stat-cell strong {
+      font-size: 1.15rem; font-weight: 800;
+      color: var(--blue); line-height: 1;
+    }
+    .stat-cell span { font-size: .7rem; color: var(--grey-2); font-weight: 500; }
+
+    /* =====================================================
+       MAIN LAYOUT
+    ===================================================== */
+    .page-body {
+      max-width: 1200px; margin: 0 auto;
+      padding: 24px 16px;
+      width: 100%;
+      box-sizing: border-box;
+    }
+    .two-col {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr); /* minmax(0,1fr) prevents grid blowout */
+      gap: 20px;
+      width: 100%;
+    }
+    /* Ensure every direct child of the grid can't exceed the column width */
+    .two-col > * { min-width: 0; overflow: hidden; }
+
+    /* =====================================================
+       FILTER / TOOLBAR  (rebuilt with CSS Grid)
+       Grid guarantees three independent tracks:
+       label (auto) | pills (flexible, clamped) | sort control (auto)
+       so the sort control can NEVER be pushed off / overlapped,
+       and pills NEVER spill under it — on any viewport width.
+    ===================================================== */
+    .toolbar {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      padding: 10px 14px;
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+      position: relative;
+    }
+    .toolbar-label {
+      font-size: .78rem; font-weight: 700;
+      color: var(--grey-2); white-space: nowrap;
+    }
+    .filter-scroll {
+      overflow-x: auto;
+      overflow-y: visible;
+      scrollbar-width: none;
+      min-width: 0;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-x;
+    }
+    .filter-scroll::-webkit-scrollbar { display: none; }
+    .filter-pills {
+      display: flex; gap: 6px; min-width: max-content; padding: 2px 0;
+    }
+    .fpill {
+      padding: 5px 14px; border-radius: 4px;
+      font-size: .77rem; font-weight: 600;
+      border: 1.5px solid var(--border);
+      background: var(--white); color: var(--grey-1);
+      cursor: pointer; transition: all .18s; white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .fpill:hover, .fpill.on { background: var(--blue); color: #fff; border-color: var(--blue); }
+
+    /* ---- Sort control: custom trigger + popover menu ----
+       This replaces the native <select>. On desktop it shows
+       its label in full; on mobile it collapses to an icon-only
+       button so it can never dominate the row width. */
+    .sort-wrap { position: relative; flex-shrink: 0; }
+    .sort-trigger {
+      display: flex; align-items: center; gap: 6px;
+      border: 1.5px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 10px 6px 12px;
+      font-size: .77rem; font-weight: 600; color: var(--grey-1);
+      background: var(--white); cursor: pointer;
+      white-space: nowrap;
+      transition: border-color .18s, background .18s;
+    }
+    .sort-trigger:hover, .sort-trigger.open { border-color: var(--blue); color: var(--blue); }
+    .sort-trigger svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2; flex-shrink: 0; }
+    .sort-trigger .chev { transition: transform .18s; }
+    .sort-trigger.open .chev { transform: rotate(180deg); }
+    .sort-trigger-label { display: inline; }
+
+    .sort-menu {
+      position: absolute; top: calc(100% + 8px); right: 0;
+      min-width: 170px;
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      box-shadow: var(--shadow-md);
+      padding: 6px;
+      z-index: 60;
+      opacity: 0; transform: translateY(-6px) scale(.98);
+      pointer-events: none;
+      transition: opacity .15s, transform .15s;
+    }
+    .sort-menu.open { opacity: 1; transform: translateY(0) scale(1); pointer-events: all; }
+    .sort-option {
+      display: block; width: 100%; text-align: left;
+      padding: 8px 10px; border-radius: 6px;
+      font-size: .8rem; font-weight: 500; color: var(--grey-1);
+      cursor: pointer; transition: background .15s, color .15s;
+    }
+    .sort-option:hover { background: var(--grey-bg); }
+    .sort-option.on { background: var(--blue-light); color: var(--blue); font-weight: 700; }
+
+    /* =====================================================
+       LISTINGS
+    ===================================================== */
+    .listings-head {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 14px; gap: 10px;
+    }
+    .listings-title {
+      font-size: 1rem; font-weight: 700; color: var(--black);
+    }
+    .listings-count {
+      font-size: .78rem; color: var(--grey-2); font-weight: 500;
+    }
+    .listings-stack { display: flex; flex-direction: column; gap: 12px; width: 100%; }
+
+    /* Listing Card */
+    .listing-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-xs);
+      transition: box-shadow .22s, border-color .22s;
+      cursor: pointer;
+      width: 100%;
+      min-width: 0;
+    }
+    .listing-card:hover {
+      box-shadow: var(--shadow-md);
+      border-color: #B3CDE8;
+    }
+
+    .card-strip { height: 4px; background: var(--blue); }
+    .card-strip.green  { background: #1DA462; }
+    .card-strip.purple { background: #7B3FE4; }
+    .card-strip.orange { background: #E07020; }
+    .card-strip.teal   { background: #009688; }
+
+    .card-body { padding: 16px; }
+
+    .card-top {
+      display: flex; align-items: flex-start;
+      gap: 12px; margin-bottom: 12px;
+      min-width: 0;
+    }
+    .card-logo {
+      width: 52px; height: 52px;
+      border-radius: var(--r-md);
+      background: var(--blue-light);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 1.1rem; color: var(--blue);
+      flex-shrink: 0; border: 1px solid var(--border);
+      overflow: hidden;
+    }
+    .card-logo img { width: 100%; height: 100%; object-fit: cover; }
+    .card-logo.green  { background: #E6F5EE; color: #1DA462; }
+    .card-logo.purple { background: #F2EFFE; color: #7B3FE4; }
+    .card-logo.orange { background: #FFF3E5; color: #E07020; }
+    .card-logo.teal   { background: #E0F5F3; color: #009688; }
+
+    .card-meta-top { flex: 1; min-width: 0; }
+    .card-name {
+      font-size: .97rem; font-weight: 700; color: var(--black);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      margin-bottom: 3px;
+    }
+    .card-poster {
+      font-size: .75rem; color: var(--grey-2);
+      display: flex; align-items: center; gap: 5px; margin-bottom: 6px;
+      min-width: 0; overflow: hidden;
+      white-space: nowrap;
+    }
+    .card-poster svg { width: 12px; height: 12px; stroke: var(--grey-3); fill: none; stroke-width: 2; flex-shrink: 0; }
+    .card-badges { display: flex; flex-wrap: wrap; gap: 5px; }
+    .badge {
+      font-size: .66rem; font-weight: 700; text-transform: uppercase;
+      padding: 2px 8px; border-radius: 3px; letter-spacing: .04em;
+    }
+    .badge-blue   { background: var(--blue-light); color: var(--blue); }
+    .badge-green  { background: #E6F5EE; color: #1A7A48; }
+    .badge-orange { background: #FFF0E0; color: #AD5300; }
+    .badge-purple { background: #F2EFFE; color: #6730C9; }
+    .badge-teal   { background: #E0F5F3; color: #00695C; }
+    .badge-free   { background: #E8F9EE; color: #1A7A48; }
+    .badge-hot    { background: #FDECEA; color: #C62828; }
+    .badge-new    { background: #EDE7F6; color: #512DA8; }
+
+    .card-actions-tr {
+      display: flex; flex-direction: column; align-items: flex-end; gap: 6px;
+    }
+    .icon-btn {
+      width: 30px; height: 30px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      background: var(--grey-bg); color: var(--grey-2);
+      transition: background .18s, color .18s;
+    }
+    .icon-btn:hover { background: var(--blue-light); color: var(--blue); }
+    .icon-btn svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2; }
+
+    .card-desc {
+      font-size: .82rem; color: var(--grey-1);
+      line-height: 1.55; margin-bottom: 12px;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .card-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 12px; }
+    .tag {
+      font-size: .7rem; font-weight: 600;
+      padding: 3px 9px; border-radius: 3px;
+      background: var(--grey-bg); color: var(--grey-2);
+      border: 1px solid var(--border);
+    }
+
+    .card-info {
+      display: flex; align-items: center; flex-wrap: wrap;
+      gap: 14px; margin-bottom: 14px;
+    }
+    .info-item {
+      display: flex; align-items: center; gap: 4px;
+      font-size: .75rem; color: var(--grey-2); font-weight: 500;
+    }
+    .info-item svg { width: 13px; height: 13px; stroke: var(--grey-3); fill: none; stroke-width: 2; flex-shrink: 0; }
+    .info-stars { display: flex; gap: 1px; }
+    .info-stars svg { width: 12px; height: 12px; fill: #F0A500; stroke: none; }
+    .info-rating-num { font-size: .75rem; font-weight: 700; color: var(--black); margin-left: 4px; }
+    .info-reviews { font-size: .72rem; color: var(--grey-3); }
+
+    /* ---- Card footer (poster + actions) ----
+       Desktop/tablet: poster mini-profile on the left, action
+       buttons on the right. On mobile the mini-profile is hidden
+       entirely (per request) and only the two action buttons are
+       shown, split evenly so nothing collides or overlaps. */
+    .card-foot {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; flex-wrap: nowrap;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .card-poster-mini { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; overflow: hidden; }
+    .mini-av {
+      width: 26px; height: 26px; border-radius: 50%;
+      background: var(--blue); color: #fff;
+      font-size: .65rem; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .mini-av.green  { background: #1DA462; }
+    .mini-av.purple { background: #7B3FE4; }
+    .mini-av.orange { background: #E07020; }
+    .mini-av.teal   { background: #009688; }
+    .poster-name { font-size: .73rem; font-weight: 600; color: var(--grey-1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .poster-org  { font-size: .67rem; color: var(--grey-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .card-foot-actions { display: flex; gap: 6px; flex-shrink: 0; }
+
+    /* =====================================================
+       RIGHT SIDEBAR
+    ===================================================== */
+    .right-col { display: none; }
+
+    .widget {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+    .widget-head {
+      padding: 14px 16px 0;
+      font-size: .88rem; font-weight: 700; color: var(--black);
+    }
+    .widget-body { padding: 12px 16px 16px; }
+    .widget-body p {
+      font-size: .78rem; color: var(--grey-2);
+      line-height: 1.55; margin-bottom: 12px;
+    }
+
+    .post-cta-widget {
+      background: linear-gradient(135deg, #004182, var(--blue));
+      border-color: transparent;
+    }
+    .post-cta-widget .widget-head { color: #fff; padding-top: 16px; font-size: 1rem; }
+    .post-cta-widget .widget-body p { color: rgba(255,255,255,.78); }
+    .post-cta-widget .btn-white { margin-top: 4px; width: 100%; justify-content: center; }
+
+    .trending-list { padding: 0 16px 14px; }
+    .trend-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 9px 0; border-bottom: 1px solid var(--border);
+    }
+    .trend-item:last-child { border-bottom: none; }
+    .trend-num { font-size: .78rem; font-weight: 800; color: var(--grey-4); min-width: 18px; }
+    .trend-info strong { display: block; font-size: .78rem; font-weight: 600; color: var(--black); }
+    .trend-info span { font-size: .7rem; color: var(--grey-3); }
+
+    .category-widget { padding: 0 16px 14px; }
+    .cat-item {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 8px 0; border-bottom: 1px solid var(--border);
+      font-size: .8rem; color: var(--grey-1);
+      cursor: pointer; transition: color .15s;
+    }
+    .cat-item:last-child { border-bottom: none; }
+    .cat-item:hover { color: var(--blue); }
+    .cat-item .count { font-size: .7rem; color: var(--grey-3); font-weight: 600; }
+
+    /* =====================================================
+       LOAD MORE
+    ===================================================== */
+    .load-more-wrap { text-align: center; padding: 20px 0; }
+
+    /* =====================================================
+       NEWSLETTER BAND  (hardened for mobile)
+    ===================================================== */
+    .nl-band {
+      background: var(--blue);
+      padding: 36px 20px;
+      margin-top: 8px;
+      width: 100%;
+      box-sizing: border-box;
+    }
+    .nl-inner {
+      max-width: 560px; margin: 0 auto; text-align: center;
+      width: 100%; box-sizing: border-box;
+    }
+    .nl-inner h2 { font-size: clamp(1.1rem, 3vw, 1.4rem); font-weight: 800; color: #fff; margin-bottom: 8px; }
+    .nl-inner p { font-size: .83rem; color: rgba(255,255,255,.78); margin-bottom: 20px; line-height: 1.55; }
+    .nl-form {
+      display: flex; gap: 8px;
+      width: 100%; max-width: 420px; margin: 0 auto;
+      flex-wrap: nowrap; box-sizing: border-box;
+    }
+    .nl-form input {
+      flex: 1 1 auto; min-width: 0; width: 100%;
+      height: 46px; padding: 0 16px;
+      border: none; border-radius: 8px;
+      font-size: .9rem; outline: none;
+      background: rgba(255,255,255,.95); color: var(--black);
+      box-sizing: border-box;
+    }
+    .nl-form input::placeholder { color: var(--grey-3); }
+    .nl-form .btn-sub {
+      flex-shrink: 0;
+      height: 46px; padding: 0 22px;
+      background: #fff; color: var(--blue);
+      border: 2px solid #fff;
+      border-radius: 8px;
+      font-size: .84rem; font-weight: 700;
+      cursor: pointer; white-space: nowrap;
+      transition: background .2s;
+      box-sizing: border-box;
+    }
+    .nl-form .btn-sub:hover { background: var(--blue-light); }
+
+    /* =====================================================
+       FOOTER
+    ===================================================== */
+    footer {
+      background: #1A1D20;
+      color: #999;
+      padding: 40px 16px 24px;
+    }
+    .footer-inner { max-width: 1200px; margin: 0 auto; }
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 28px;
+      padding-bottom: 28px;
+      border-bottom: 1px solid #2E3035;
+    }
+    .f-brand .f-logo {
+      display: flex; align-items: center; gap: 9px;
+      font-size: 1.1rem; font-weight: 800; color: #fff; margin-bottom: 12px;
+    }
+    .f-brand .f-logo .lb {
+      width: 32px; height: 32px; background: var(--blue);
+      border-radius: 6px; display: flex; align-items: center; justify-content: center;
+    }
+    .f-brand .f-logo .lb svg { width: 18px; height: 18px; fill: #fff; }
+    .f-brand p { font-size: .78rem; color: #777; line-height: 1.6; max-width: 260px; }
+
+    .socials { display: flex; gap: 10px; margin-top: 16px; }
+    .si {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: #2A2D31;
+      display: flex; align-items: center; justify-content: center;
+      transition: background .22s, transform .18s, box-shadow .22s;
+    }
+    .si svg { width: 16px; height: 16px; fill: #888; transition: fill .22s; }
+    .si:hover { transform: translateY(-2px); }
+    .si.fb:hover  { background: var(--fb);  box-shadow: 0 3px 14px rgba(24,119,242,.35); }
+    .si.li:hover  { background: var(--li);  box-shadow: 0 3px 14px rgba(10,102,194,.35); }
+    .si.ig:hover  {
+      background: radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285AEB 90%);
+      box-shadow: 0 3px 14px rgba(225,48,108,.35);
+    }
+    .si.wa:hover  { background: var(--wa);  box-shadow: 0 3px 14px rgba(37,211,102,.35); }
+    .si.yt:hover  { background: var(--yt);  box-shadow: 0 3px 14px rgba(255,0,0,.35); }
+    .si.fb:hover svg, .si.li:hover svg,
+    .si.ig:hover svg, .si.wa:hover svg,
+    .si.yt:hover svg { fill: #fff; }
+
+    .f-col h4 {
+      font-size: .8rem; font-weight: 700; color: #ddd;
+      margin-bottom: 12px; text-transform: uppercase; letter-spacing: .05em;
+    }
+    .f-col ul li { margin-bottom: 8px; }
+    .f-col ul li a { font-size: .78rem; color: #777; transition: color .15s; }
+    .f-col ul li a:hover { color: #90CAF9; }
+
+    .footer-bottom {
+      padding-top: 20px;
+      display: flex; flex-direction: column;
+      align-items: center; gap: 12px; text-align: center;
+    }
+    .footer-bottom p { font-size: .73rem; color: #555; }
+    .f-links { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; }
+    .f-links a { font-size: .73rem; color: #555; transition: color .15s; }
+    .f-links a:hover { color: #90CAF9; }
+
+    /* =====================================================
+       BOTTOM MOBILE NAV
+    ===================================================== */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      height: var(--bottom-nav-h);
+      background: var(--white);
+      border-top: 1px solid var(--border);
+      box-shadow: 0 -2px 16px rgba(0,0,0,.07);
+      z-index: 300;
+      display: flex; align-items: stretch;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    .bn-item {
+      flex: 1;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 3px; padding: 4px 4px 0;
+      font-size: .6rem; font-weight: 600;
+      color: var(--grey-3); cursor: pointer;
+      position: relative; transition: color .18s;
+    }
+    .bn-item.on { color: var(--blue); }
+    .bn-item svg { width: 21px; height: 21px; stroke: currentColor; fill: none; stroke-width: 1.8; }
+    .bn-item .bn-dot {
+      position: absolute; top: 5px; right: 26%;
+      width: 5px; height: 5px;
+      background: var(--blue); border-radius: 50%;
+    }
+    .bn-badge {
+      position: absolute; top: 3px; right: 20%;
+      background: #E02020; color: #fff;
+      font-size: .53rem; font-weight: 700;
+      min-width: 15px; height: 15px; padding: 0 3px;
+      border-radius: 20px; display: flex; align-items: center; justify-content: center;
+      border: 2px solid var(--white);
+    }
+
+    @media (max-width: 767px) {
+      body { padding-bottom: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom)); }
+    }
+
+    /* =====================================================
+       RESPONSIVE — ≥ 640px
+    ===================================================== */
+    @media (min-width: 640px) {
+      .footer-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    /* =====================================================
+       RESPONSIVE — ≥ 768px (tablet / desktop)
+    ===================================================== */
+    @media (min-width: 768px) {
+      /* Hide mobile-only elements */
+      .bottom-nav { display: none; }
+      .ham { display: none; }
+
+      /* Show desktop elements */
+      .h-search { display: flex; }
+      .h-actions { display: flex; }
+      .h-post-btn { display: inline-flex; }
+
+      .desk-nav {
+        display: flex; align-items: center;
+        gap: 2px; margin-left: 10px;
+      }
+      .dn-link {
+        display: flex; flex-direction: column;
+        align-items: center; gap: 2px;
+        padding: 7px 12px;
+        font-size: .72rem; font-weight: 600;
+        color: var(--grey-2);
+        border-bottom: 2.5px solid transparent;
+        transition: color .15s, border-color .15s;
+        white-space: nowrap;
+      }
+      .dn-link svg { width: 21px; height: 21px; stroke: currentColor; fill: none; stroke-width: 1.7; }
+      .dn-link:hover { color: var(--black); }
+      .dn-link.on { color: var(--black); border-bottom-color: var(--black); font-weight: 700; }
+
+      .page-hero { padding: 48px 32px 54px; }
+      .page-body { padding: 28px 24px; }
+
+      .footer-grid { grid-template-columns: 2fr 1fr 1fr 1fr; }
+      .footer-bottom { flex-direction: row; justify-content: space-between; text-align: left; }
+
+      /* Toolbar: comfortable spacing + a subtle divider before the sort control */
+      .toolbar { padding: 12px 16px; gap: 14px; }
+      .sort-wrap::before {
+        content: '';
+        position: absolute; left: -14px; top: 50%;
+        transform: translateY(-50%);
+        width: 1px; height: 22px;
+        background: var(--border);
+      }
+      .sort-trigger { padding: 7px 12px 7px 14px; }
+    }
+
+    @media (min-width: 1024px) {
+      .two-col { grid-template-columns: minmax(0, 1fr) 260px; gap: 20px; }
+      .right-col { display: block; overflow: visible; }
+    }
+
+    /* =====================================================
+       EXTRA MOBILE CONTAINMENT  (≤ 767px)
+    ===================================================== */
+    @media (max-width: 767px) {
+      /* Force every section's inner wrapper to stay inside viewport */
+      .header-inner,
+      .hero-inner,
+      .stats-bar-inner,
+      .page-body,
+      .footer-inner { padding-left: 14px; padding-right: 14px; }
+
+      /* Card body tighter on small screens */
+      .card-body { padding: 12px; }
+
+      /* Card info wraps cleanly */
+      .card-info { gap: 8px; }
+
+      /* Badges: scroll horizontally instead of stacking vertically */
+      .card-badges {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        padding-bottom: 2px;
+      }
+      .card-badges::-webkit-scrollbar { display: none; }
+
+      /* Tags scroll horizontally */
+      .card-tags {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        padding-bottom: 2px;
+      }
+      .card-tags::-webkit-scrollbar { display: none; }
+
+      /* ---- Toolbar on mobile: sort control collapses to a compact
+         icon-only circular button so the filter pills keep all
+         the remaining scrollable space (fixes "Newest First taking
+         over everything"). ---- */
+      .toolbar { padding: 8px 10px; gap: 6px; }
+      .toolbar-label { font-size: .73rem; }
+      .sort-trigger {
+        width: 36px; height: 36px;
+        padding: 0; justify-content: center;
+        border-radius: 50%;
+      }
+      .sort-trigger-label, .sort-trigger .chev { display: none; }
+      .sort-menu { right: 0; min-width: 180px; }
+
+      /* ---- Card footer on mobile: hide the poster mini-profile
+         entirely and let the two action buttons split the row
+         evenly (fixes name/buttons collision). ---- */
+      .card-poster-mini { display: none; }
+      .card-foot { justify-content: flex-end; }
+      .card-foot-actions { width: 100%; }
+      .card-foot-actions .btn { flex: 1 1 0; }
+
+      /* ---- Newsletter: stack input + button vertically, both
+         full-width, no overflow. ---- */
+      .nl-band { padding: 28px 18px 32px; }
+      .nl-form { flex-direction: column; max-width: 100%; gap: 10px; }
+      .nl-form input { width: 100%; height: 48px; }
+      .nl-form .btn-sub { width: 100%; height: 48px; font-size: .9rem; }
+
+      /* Hero buttons full-width on very small screens */
+      .hero-btns { flex-direction: column; align-items: flex-start; }
+      .hero-btns .btn-lg { padding: 10px 18px; font-size: .85rem; }
+
+      /* stat bar cells slightly smaller */
+      .stat-cell { min-width: 80px; padding: 12px 8px; }
+      .stat-cell strong { font-size: 1rem; }
+    }
+
+    @media (max-width: 380px) {
+      .toolbar-label { display: none; }
+    }
+
+  </style>
+</head>
+<body>
+
+<!-- OVERLAY -->
+<div class="overlay" id="overlay" onclick="closeSidebar()"></div>
+
+<!-- =============================================
+     SIDEBAR (off-canvas, mobile + desktop)
+============================================= -->
+<nav class="sidebar" id="sidebar" aria-label="Navigation">
+  <div class="sb-head">
+    <div class="sb-logo">
+      <div class="lb">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      </div>
+      TechDirectory
+    </div>
+    <button class="sb-close" onclick="closeSidebar()" aria-label="Close">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+    </button>
+  </div>
+
+  <div class="sb-nav">
+    <span class="sb-label">Menu</span>
+    <a href="#" class="sb-item active">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      Home
+    </a>
+    <a href="#" class="sb-item">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+      Browse Listings
+    </a>
+    <a href="#" class="sb-item">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+      Post a Listing
+    </a>
+    <a href="#" class="sb-item">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>
+      Saved
+      <span class="sb-count">4</span>
+    </a>
+    <a href="#" class="sb-item">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+      Notifications
+      <span class="sb-count">7</span>
+    </a>
+
+    <span class="sb-label">Topics</span>
+    <a href="#" class="sb-item">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17H3a2 2 0 01-2-2V5a2 2 0 012-2h14a2 2 0 012 2v3"/></svg>
+      Artificial Intelligence
+    </a>
+    <a href="#" class="sb-item">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+      Web Development
+    </a>
+    <a href="#" class="sb-item">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4.03 3-9 3S3 13.66 3 12"/><path d="M3 5v14c0 1.66 4.03 3 9 3s9-1.34 9-3V5"/></svg>
+      Data Science
+    </a>
+    <a href="#" class="sb-item">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+      DevOps &amp; Cloud
+    </a>
+    <a href="#" class="sb-item">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+      Cybersecurity
+    </a>
+
+    <span class="sb-label">Account</span>
+    <a href="#" class="sb-item">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+      My Profile
+    </a>
+    <a href="#" class="sb-item">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+      My Listings
+    </a>
+    <a href="#" class="sb-item">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><circle cx="12" cy="12" r="3"/></svg>
+      Settings
+    </a>
+  </div>
+
+  <div class="sb-footer">
+    <button class="btn btn-outline btn-sm">Sign In</button>
+    <button class="btn btn-blue btn-sm">Post Listing</button>
+  </div>
+</nav>
+
+<!-- =============================================
+     HEADER
+============================================= -->
+<header class="header">
+  <div class="header-inner">
+
+    <!-- Hamburger: mobile only, toggles sidebar -->
+    <button class="ham" id="hamBtn" onclick="openSidebar()" aria-label="Menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+
+    <!-- Logo: always visible -->
+    <a href="#" class="h-logo">
+      <div class="lb">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      </div>
+      <span class="h-logo-text">TechDirectory</span>
+    </a>
+
+    <!-- Desktop nav: Home + Browse only (no Alerts, no Profile) -->
+    <nav class="desk-nav" aria-label="Primary navigation">
+      <a href="#" class="dn-link on">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        Home
+      </a>
+      <a href="#" class="dn-link">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35"/></svg>
+        Browse
+      </a>
+    </nav>
+
+    <!-- Search: hidden on mobile, visible on desktop -->
+    <div class="h-search">
+      <svg class="h-search-ic" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35"/></svg>
+      <input type="search" placeholder="Search listings, topics, instructors…" aria-label="Search" />
+    </div>
+
+    <!-- Actions: hidden on mobile, visible on desktop -->
+    <!-- No notification bell, no AK avatar — just Post Listing -->
+    <div class="h-actions">
+      <a href="#" class="btn btn-blue btn-sm h-post-btn">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="14" height="14"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+        Post Listing
+      </a>
+    </div>
+
+  </div>
+</header>
+
+<!-- =============================================
+     HERO
+============================================= -->
+<section class="page-hero" aria-labelledby="heroH1">
+  <div class="hero-inner">
+    <div class="hero-tag">
+      <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" fill="currentColor" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      Verified Software Course Directory
+    </div>
+    <h1 class="hero-h1" id="heroH1">Find &amp; List<br /><em>Software Courses</em> in One Place</h1>
+    <p class="hero-sub">A trusted business directory where educators, trainers and professionals list their software courses — AI, Web Dev, Data Science and more.</p>
+    <div class="hero-btns">
+      <a href="#listings" class="btn btn-white btn-lg">Browse Listings</a>
+      <a href="#" class="btn btn-ghost-w btn-lg">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="16" height="16"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+        Post a Listing
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- Stats bar -->
+<div class="stats-bar">
+  <div class="stats-bar-inner">
+    <div class="stat-cell"><strong>2,400+</strong><span>Active Listings</span></div>
+    <div class="stat-cell"><strong>850+</strong><span>Verified Posters</span></div>
+    <div class="stat-cell"><strong>18</strong><span>Topics</span></div>
+    <div class="stat-cell"><strong>48K+</strong><span>Monthly Visitors</span></div>
+    <div class="stat-cell"><strong>4.8★</strong><span>Avg. Rating</span></div>
+  </div>
+</div>
+
+<!-- =============================================
+     PAGE BODY
+============================================= -->
+<main class="page-body">
+  <div class="two-col">
+
+    <!-- LEFT COLUMN -->
+    <div>
+
+      <!-- Filter toolbar (Grid layout: label | scrollable pills | sort control) -->
+      <div class="toolbar">
+        <span class="toolbar-label">Filter:</span>
+
+        <div class="filter-scroll">
+          <div class="filter-pills">
+            <button class="fpill on">All</button>
+            <button class="fpill">IT Training INstitutes</button>
+            <button class="fpill">Packers & Movers</button>
+            <button class="fpill">Coaching centers/Tutors</button>
+            <button class="fpill">Real Estate</button>
+          </div>
+        </div>
+
+        <div class="sort-wrap">
+          <button class="sort-trigger" id="sortTrigger" aria-haspopup="listbox" aria-expanded="false">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 6h18M6 12h12M10 18h4"/></svg>
+            <span class="sort-trigger-label" id="sortTriggerLabel">More Options</span>
+            <svg class="chev" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="sort-menu" id="sortMenu" role="listbox" aria-label="Sort listings">
+            <button class="sort-option" role="option" aria-selected="false">Restaurants & Cafes</button>
+            <button class="sort-option" role="option" aria-selected="false">Doctors & Clinics</button>
+            <button class="sort-option" role="option" aria-selected="false">Gyms & Fitness Centers</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Post bar REMOVED — Post Listing button is in the header -->
+
+      <!-- Listings -->
+      <div class="listings-head" id="listings">
+        <span class="listings-title">All Listings</span>
+        <span class="listings-count">2,412 results</span>
+      </div>
+
+      <div class="listings-stack">
+
+        <!-- Card 1 -->
+        {% for post in posts %}
+        <a href="{% url 'post_detail' post.id %}" class="card-link">
+        <article class="listing-card">
+          <div class="card-strip"></div>
+          <div class="card-body">
+            <div class="card-top">
+              <div class="card-logo">AI</div>
+              <div class="card-meta-top">
+                <div class="card-name">{{ post.title }}</div>
+                <div class="card-poster">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+                  <div class="poster-name">{{ post.author_name }}</div>
+                </div>
+
+                 <div class="card-badges">
+                  <div class="poster-org">{{ post.role }}</div>
+                 </div>
+               
+              </div>
+              <div class="card-actions-tr">
+                
+                <button class="icon-btn" aria-label="Share">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+                </button>
+              </div>
+            </div>
+            <p class="card-desc">{{ post.description }}</p>
+           
+            <div class="card-info">
+              <span class="info-item">
+                <span class="info-stars">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                </span>
+                <span class="info-rating-num">4.9</span>
+                <span class="info-reviews">(2,140 reviews)</span>
+              </span>
+              <span class="info-item">
+                
+            </div>
+            <div class="card-foot">
+              <div class="card-poster-mini">
+                <div class="mini-av">
+                   {{ post.author_name|slice:":2"|upper }}
+                 </div>
+              <div>
+                <div class="poster-name">{{ post.author_name }}</div>
+                <div class="poster-org">{{ post.role }}</div>
+             </div>
+           </div>
+              <div class="card-foot-actions">
+                <a href="{% url 'post_detail' post.id %}" class="btn btn-outline btn-sm">Details</a>
+                <!-- <a href="#" class="btn btn-blue btn-sm">Enroll Free</a> -->
+              </div>
+            </div>
+          </div>
+        </article>
+        </a>
+       {% endfor %}
+       
+     
+      </div><!-- /listings-stack -->
+
+      <div class="load-more-wrap">
+        <button class="btn btn-ghost btn-lg" style="min-width:200px;">
+          Load More Listings
+        </button>
+      </div>
+
+    </div><!-- /left col -->
+
+    <!-- RIGHT COLUMN -->
+    <aside class="right-col" aria-label="Sidebar">
+
+      <div class="widget post-cta-widget">
+        <div class="widget-head">List Your Content</div>
+        <div class="widget-body">
+          <p>Publish your content and share your opinions at no cost to maximize your online reach, engage with more members, and increase your visibility.</p>
+          <a href="#" class="btn btn-white">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="14" height="14"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+            Post a Listing — Free
+          </a>
+        </div>
+      </div>
+
+      <div class="widget">
+        <div class="widget-head" style="padding:14px 16px 0;">🔥 Trending Topics</div>
+        <div class="trending-list">
+          <div class="trend-item"><span class="trend-num">01</span><div class="trend-info"><strong>LLM Fine-Tuning</strong><span>3.2K views this week</span></div></div>
+          <div class="trend-item"><span class="trend-num">02</span><div class="trend-info"><strong>React Server Components</strong><span>2.8K views this week</span></div></div>
+          <div class="trend-item"><span class="trend-num">03</span><div class="trend-info"><strong>Kubernetes Mastery</strong><span>2.1K views this week</span></div></div>
+          <div class="trend-item"><span class="trend-num">04</span><div class="trend-info"><strong>DSA for Interviews</strong><span>1.9K views this week</span></div></div>
+          <div class="trend-item"><span class="trend-num">05</span><div class="trend-info"><strong>System Design</strong><span>1.7K views this week</span></div></div>
+        </div>
+      </div>
+
+      <div class="widget">
+        <div class="widget-head" style="padding:14px 16px 0;">Browse by Topic</div>
+        <div class="category-widget">
+          <div class="cat-item"><span>Artificial Intelligence</span><span class="count">412</span></div>
+          <div class="cat-item"><span>Web Development</span><span class="count">638</span></div>
+          <div class="cat-item"><span>Data Science</span><span class="count">294</span></div>
+          <div class="cat-item"><span>DevOps &amp; Cloud</span><span class="count">187</span></div>
+          <div class="cat-item"><span>Cybersecurity</span><span class="count">143</span></div>
+          <div class="cat-item"><span>Mobile Dev</span><span class="count">211</span></div>
+          <div class="cat-item"><span>System Design</span><span class="count">98</span></div>
+        </div>
+      </div>
+
+    </aside>
+
+  </div><!-- /two-col -->
+</main>
+
+<!-- Newsletter -->
+<div class="nl-band">
+  <div class="nl-inner">
+    <h2>Stay ahead of the curve</h2>
+    <p>Get the best new software courses delivered to your inbox every week. No spam, ever.</p>
+    <div class="nl-form">
+      <input type="email" placeholder="Your email address" aria-label="Email" />
+      <button class="btn-sub">Subscribe Now</button>
+    </div>
+  </div>
+</div>
+
+<!-- Footer -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-grid">
+      <div class="f-brand">
+        <div class="f-logo">
+          <div class="lb">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#fff"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          </div>
+          TechDirectory
+        </div>
+        <p>The leading directory for software courses — connecting educators and learners across India and beyond.</p>
+        <div class="socials">
+          <a class="si fb" href="#" aria-label="Facebook">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z"/></svg>
+          </a>
+          <a class="si li" href="#" aria-label="LinkedIn">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M16 8a6 6 0 016 6v7h-4v-7a2 2 0 00-2-2 2 2 0 00-2 2v7h-4v-7a6 6 0 016-6zM2 9h4v12H2z"/><circle cx="4" cy="4" r="2"/></svg>
+          </a>
+          <a class="si wa" href="#" aria-label="WhatsApp">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/></svg>
+          </a>
+          <a class="si yt" href="#" aria-label="YouTube">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M22.54 6.42a2.78 2.78 0 00-1.95-1.96C18.88 4 12 4 12 4s-6.88 0-8.59.46a2.78 2.78 0 00-1.95 1.96A29 29 0 001 12a29 29 0 00.46 5.58A2.78 2.78 0 003.41 19.6C5.12 20 12 20 12 20s6.88 0 8.59-.46a2.78 2.78 0 001.95-1.95A29 29 0 0023 12a29 29 0 00-.46-5.58z"/><polygon points="9.75 15.02 15.5 12 9.75 8.98 9.75 15.02" fill="#1A1D20"/></svg>
+          </a>
+        </div>
+      </div>
+
+      <div class="f-col">
+        <h4>Explore</h4>
+        <ul>
+          <li><a href="#">All Listings</a></li>
+          <li><a href="#">Trending Courses</a></li>
+          <li><a href="#">Free Courses</a></li>
+          <li><a href="#">New Arrivals</a></li>
+          <li><a href="#">Top Rated</a></li>
+        </ul>
+      </div>
+
+      <div class="f-col">
+        <h4>Topics</h4>
+        <ul>
+          <li><a href="#">Artificial Intelligence</a></li>
+          <li><a href="#">Web Development</a></li>
+          <li><a href="#">Data Science</a></li>
+          <li><a href="#">DevOps &amp; Cloud</a></li>
+          <li><a href="#">Cybersecurity</a></li>
+        </ul>
+      </div>
+
+      <div class="f-col">
+        <h4>Company</h4>
+        <ul>
+          <li><a href="#">About Us</a></li>
+          <li><a href="#">Post a Listing</a></li>
+          <li><a href="#">Advertise</a></li>
+          <li><a href="#">Contact</a></li>
+          <li><a href="#">Help Center</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <p>© 2025 TechDirectory. All rights reserved.</p>
+      <div class="f-links">
+        <a href="#">Privacy Policy</a>
+        <a href="#">Terms of Use</a>
+        <a href="#">Cookie Settings</a>
+        <a href="#">Sitemap</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- Bottom mobile nav -->
+<nav class="bottom-nav" aria-label="Mobile navigation">
+  <a href="#" class="bn-item on">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+    Home
+  </a>
+  <a href="#" class="bn-item">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35"/></svg>
+    Browse
+  </a>
+  <a href="#" class="bn-item">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+    Post
+  </a>
+  <a href="#" class="bn-item">
+    <!-- Trending / fire icon -->
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 18.657A8 8 0 016.343 7.343S7 9 9 10c0-2 .5-5 2.986-7C14 5 16.09 5.777 17.656 7.343A7.975 7.975 0 0120 13a7.975 7.975 0 01-2.343 5.657z"/><path stroke-linecap="round" stroke-linejoin="round" d="M9.879 16.121A3 3 0 1012.015 11L11 14H9c0 .768.293 1.536.879 2.121z"/></svg>
+    Trending
+    <span class="bn-dot"></span>
+  </a>
+  <a href="#" class="bn-item">
+    <!-- Profile icon -->
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+    Profile
+  </a>
+</nav>
+
+<script>
+  function openSidebar() {
+    document.getElementById('sidebar').classList.add('open');
+    document.getElementById('overlay').classList.add('open');
+    document.getElementById('hamBtn').setAttribute('aria-expanded', 'true');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeSidebar() {
+    document.getElementById('sidebar').classList.remove('open');
+    document.getElementById('overlay').classList.remove('open');
+    document.getElementById('hamBtn').setAttribute('aria-expanded', 'false');
+    document.body.style.overflow = '';
+  }
+
+  /* Filter pills */
+  document.querySelectorAll('.fpill').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.fpill').forEach(b => b.classList.remove('on'));
+      btn.classList.add('on');
+    });
+  });
+
+  /* Bottom nav */
+  document.querySelectorAll('.bn-item').forEach(item => {
+    item.addEventListener('click', () => {
+      document.querySelectorAll('.bn-item').forEach(i => i.classList.remove('on'));
+      item.classList.add('on');
+    });
+  });
+
+  /* ---- Custom sort dropdown (replaces native <select>) ---- */
+  const sortTrigger = document.getElementById('sortTrigger');
+  const sortMenu = document.getElementById('sortMenu');
+  const sortTriggerLabel = document.getElementById('sortTriggerLabel');
+
+  function closeSortMenu() {
+    sortMenu.classList.remove('open');
+    sortTrigger.classList.remove('open');
+    sortTrigger.setAttribute('aria-expanded', 'false');
+  }
+  function toggleSortMenu() {
+    const isOpen = sortMenu.classList.toggle('open');
+    sortTrigger.classList.toggle('open', isOpen);
+    sortTrigger.setAttribute('aria-expanded', String(isOpen));
+  }
+
+  sortTrigger.addEventListener('click', (e) => {
+    e.stopPropagation();
+    toggleSortMenu();
+  });
+
+  sortMenu.querySelectorAll('.sort-option').forEach(opt => {
+    opt.addEventListener('click', () => {
+      sortMenu.querySelectorAll('.sort-option').forEach(o => {
+        o.classList.remove('on');
+        o.setAttribute('aria-selected', 'false');
+      });
+      opt.classList.add('on');
+      opt.setAttribute('aria-selected', 'true');
+      sortTriggerLabel.textContent = opt.textContent;
+      closeSortMenu();
+    });
+  });
+
+  document.addEventListener('click', (e) => {
+    if (!sortMenu.contains(e.target) && e.target !== sortTrigger) {
+      closeSortMenu();
+    }
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeSortMenu();
+  });
+</script>
+</body>
+</html>
